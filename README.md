@@ -1,82 +1,75 @@
-# 닥달(Docdall) 편집실 — 웹 버전
+# Docdall 최종 앱 안내
 
-책을 처음 쓰는 사람이 AI 편집자의 질문을 따라 출간 기획서와 목차를 완성하는 웹 서비스.
-실서비스: https://docdall-web.vercel.app (초대 코드 필요)
+최종 앱은 이 폴더의 `public/index.html`입니다. 로컬에서 실행할 때는 이 폴더에서 `npm run dev`를 실행하고 `http://localhost:3000/`을 엽니다.
 
----
+## 처음 실행할 때
 
-## 성규님 배포 가이드
+1. 첫 화면의 시험 참여 안내를 확인합니다.
+2. 받은 초대코드가 있으면 `초대 코드(받으셨다면)` 칸에 입력합니다.
+3. `동의하고 시작하기`를 누릅니다.
+4. 편집자와 대화하며 기획서를 작성합니다.
 
-### 한 줄 요약
-**이 저장소의 `main` 브랜치에 올리면 실서비스에 자동 배포됩니다.** Vercel에 따로 로그인하거나 명령을 칠 필요가 없습니다.
+## 주요 흐름
 
-### 0. 처음 한 번만
-1. GitHub 알림(또는 메일)에서 `1chaewon1/docdall-web` **협업 초대를 수락**합니다.
-2. 저장소를 내려받습니다.
-   ```bash
-   git clone https://github.com/1chaewon1/docdall-web.git
-   cd docdall-web
-   ```
-   2026-12-09 이전에 받아 두셨다면 이력이 바뀌었으니 **지우고 새로 받아 주세요.**
+`기획서 대화 → 추천 목차 → 챕터·소제목 확인 → 집필 일정 → 소제목별 집필 → 일정 조정 → 집필 완료 → 표지·출판 제작`
 
-### 1. 고치고 배포하기
-```bash
-git pull                                  # 최신 상태로 맞추기
-# ... public/index.html 등 수정 ...
-git add .
-git commit -m "무엇을 고쳤는지"
-git push                                  # main에 올리면 1~2분 뒤 실서비스 반영
-```
-- 반영 확인: https://docdall-web.vercel.app 를 새로고침(캐시가 남으면 Ctrl+Shift+R).
-- 실서비스를 바로 바꾸기 부담스러우면 브랜치로 올리세요: `git checkout -b 작업이름` → `git push -u origin 작업이름`. 미리보기 주소가 따로 생기고, 확인 후 GitHub에서 Pull Request로 `main`에 합치면 반영됩니다.
-  - 단, 비밀 키가 실서비스에만 등록돼 있어 **미리보기에서는 AI 호출이 안 됩니다**(화면 확인용).
+목차는 `챕터 > 소제목` 구조이며, 소제목마다 별도의 원고와 일정 상태를 가집니다.
 
-### 2. 배포가 됐는지 모를 때
-- GitHub 저장소 첫 화면에서 커밋 옆 표시를 보세요: ✓ 성공, ✗ 실패, 노란 점 진행 중.
-- 배포 로그는 채원님 Vercel 대시보드에서만 보입니다. 실패하면 채원님께 커밋 메시지를 알려 주세요.
-- **아직 확인 안 된 점:** Vercel 무료 플랜은 비공개 저장소에서 주인 아닌 사람의 커밋을 막습니다. 그래서 저장소를 공개로 바꿨는데, 성규님 커밋이 실제로 배포되는지는 **처음 올릴 때 확인**이 필요합니다. 막히면(✗, BLOCKED) 채원님께 알려 주세요.
+## 환경 설정
 
-### 3. 올리기 전에 내 컴퓨터에서 돌려 보기 (선택)
-Node.js 최신 LTS 필요(24에서 동작 확인). 외부 패키지가 없어 `npm install`은 필요 없습니다.
-```bash
-cp .env.example .env     # .env를 열어 ANTHROPIC_API_KEY에 본인 키 입력
-npm run dev              # http://localhost:3000
-```
-- `DOCDALL_INVITE`를 비우면 로컬에서는 초대 코드 없이 열립니다.
-- `SUPABASE_*`를 비우면 기록을 저장하지 않습니다(연구 데이터에 시험 기록이 섞이지 않음).
+비밀값은 이 파일이나 `public` 폴더에 넣지 않습니다. 로컬에서는 `.env` 파일을 사용하고, 배포에서는 Vercel 환경 변수에 등록합니다. 예시는 `.env.example`을 참고합니다.
 
-### 꼭 지킬 것
-- **이 저장소는 공개입니다.** API 키·Supabase 키·초대 코드를 코드나 커밋에 절대 넣지 마세요. `.env`는 자동으로 제외됩니다.
-- 실서비스에서 시험하면 그 기록이 **연구용 Supabase에 그대로 쌓입니다.** 시험은 로컬(3번)이나 미리보기에서 하세요.
-- 커밋에 개인 메일이 남지 않게 하려면 GitHub 설정 → Emails → "Keep my email addresses private"를 켜고, 그 주소로 `git config user.email`을 맞추세요.
+- `ANTHROPIC_API_KEY`: 기획서 대화·목차·피드백용 AI 연결
+- `DOCDALL_INVITE`: 배포 앱 초대코드 검사
+- `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`: 동의한 참여자의 기록 저장
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`: 기존 단일 봇 알림
+- `TELEGRAM_EDITOR_BOT_TOKEN`, `TELEGRAM_EDITOR_CHAT_ID`: 편집자 봇 알림
+- `TELEGRAM_FAN_BOT_TOKEN`, `TELEGRAM_FAN_CHAT_ID`: 팬 봇 응원 알림
+- `TELEGRAM_EDITOR_WEBHOOK_SECRET`, `TELEGRAM_FAN_WEBHOOK_SECRET`: 텔레그램 답장 수신 보호값
+- `DOCDALL_CRON_SECRET`: 예약 알림 호출 보호
+- `DOCDALL_SCHEDULE_SESSION_ID` 또는 `DOCDALL_SCHEDULE_BOOK_ID`: 예약 알림 대상
+- `OPENAI_API_KEY`: AI 표지 이미지 생성
+- `DOCDALL_AI_TIMEOUT_MS`, `DOCDALL_EXTERNAL_TIMEOUT_MS`: AI·외부 서비스 대기 시간(밀리초)
 
----
+## 테스트 순서
 
-## 참고
+1. 기획서 대화를 시작하고 답변이 다음 질문으로 넘어가는지 확인합니다.
+2. 목차가 챕터와 소제목으로 표시되는지 확인합니다.
+3. 소제목별 소요 일수를 입력하고 날짜가 자동 계산되는지 확인합니다.
+4. 집필 화면에서 소제목을 바꿔도 원고가 섞이지 않는지 확인합니다.
+5. 일정 조정에서 전체 일정 이동과 원래 일정 유지가 모두 작동하는지 확인합니다.
+6. 모든 집필 단위를 완료 처리한 뒤 출판 제작 화면이 나타나는지 확인합니다.
+7. 일반 PDF, Amazon용 PDF, EPUB 선택과 내보내기를 확인합니다.
+8. 편집자·팬 텔레그램 테스트 알림과 예약 알림을 확인합니다.
 
-### 파일 구성
-| 경로 | 역할 |
-|------|------|
-| `public/index.html` | 화면 전체 (HTML·CSS·JS 한 파일) |
-| `api/ai.js` | Vercel 서버 함수 `/api/ai` — 초대 코드 확인 후 Claude API 호출 |
-| `api/log.js` | Vercel 서버 함수 `/api/log` — 동의한 참여자 기록을 Supabase에 저장 |
-| `lib/guard.js` | 두 함수가 함께 쓰는 초대 코드 검사·횟수 제한 |
-| `server.js` | 로컬 실행용 서버 (Vercel에서는 쓰지 않음) |
-| `supabase/*.sql` | 기록 저장소 표·권한·30일 자동 삭제 설정 |
-| `.env.example` | 필요한 환경변수 목록 (값은 비어 있음) |
+텔레그램 답장 기능은 편집자·팬 봇의 웹훅 주소를 각각 `/api/telegram-webhook?role=editor`, `/api/telegram-webhook?role=fan`으로 등록한 뒤 사용합니다. 일반 답장은 현재 책 정보를 Claude에 전달해 역할에 맞게 답합니다. 편집자에게 “N일 미뤄줘”라고 말하면 “확인”을 받은 뒤 미완료 일정 전체를 이동합니다.
 
-### 환경변수
-| 이름 | 필수 | 설명 |
-|------|------|------|
-| `ANTHROPIC_API_KEY` | 필수 | Claude API 키 |
-| `DOCDALL_INVITE` | 배포 시 필수 | 초대 코드. 비어 있으면 배포본은 요청을 거절 |
-| `DOCDALL_MODEL` | 선택 | 판정·질문 단계 모델 (기본 claude-haiku-5-5) |
-| `DOCDALL_MODEL_WRITE` | 선택 | 독자·구성·문체 등 작성 단계 모델 (기본 claude-sonnet-5-5) |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | 선택 | 비우면 기록 저장 안 함 |
-| `DOCDALL_RATE_PER_HOUR` 등 | 선택 | 횟수·길이 제한 (`.env.example` 참고) |
+코드 수정 후에는 이 폴더에서 `npm run check`를 실행하면 화면과 서버 파일의 기본 문법·필수 기능 표시를 한 번에 확인할 수 있습니다.
 
-### 본인 Vercel 계정에 따로 배포하고 싶을 때
-채원님 프로젝트와 별개로 주소를 하나 더 만드는 방법입니다. AI 비용은 본인 키로 나갑니다.
-1. Vercel 가입 → 대시보드 **Add New → Project** → 이 저장소(공개) 가져오기, 또는 CLI(`npm i -g vercel` → `vercel login` → 저장소 폴더에서 `vercel`)
-2. 환경변수 `ANTHROPIC_API_KEY`, `DOCDALL_INVITE` 등록 (Supabase는 선택)
-3. 배포 후 나온 주소에서 초대 코드 입력
+## 배포 앱에서 AI가 응답하지 않을 때
+
+초대코드가 맞아도 AI 답변이 오지 않으면 Vercel 프로젝트의 환경 변수에서 `ANTHROPIC_API_KEY`가 설정되어 있는지 먼저 확인합니다. 설정을 바꾼 뒤에는 새 배포가 필요합니다. 키 자체를 화면·채팅·GitHub에 올리면 안 됩니다.
+
+확인 순서는 `ANTHROPIC_API_KEY` → `DOCDALL_INVITE` → 배포 상태 → 다시 대화 테스트입니다. AI 연결이 없을 때 앱은 45초 뒤 재시도 안내를 표시합니다.
+
+초대코드가 있는 상태에서 `/api/health`를 열면 키 값 자체는 노출하지 않고 AI·Supabase·텔레그램·표지 이미지 연결 여부만 확인할 수 있습니다.
+
+## Vercel에 배포할 때
+
+Vercel 프로젝트의 Root Directory를 반드시 `result/docdall-web`로 지정합니다. 저장소 최상위가 아니라 이 폴더를 배포해야 `public/index.html`과 `api`가 함께 올라갑니다. 별도 Build Command는 필요하지 않습니다.
+
+환경변수에는 최소한 `ANTHROPIC_API_KEY`, `DOCDALL_INVITE`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`를 넣습니다. 텔레그램을 쓸 때는 편집자·팬 봇 토큰과 대화방 ID, 웹훅 보안값도 추가합니다.
+
+배포 후 웹훅 주소는 다음과 같습니다.
+
+- 편집자: `https://배포주소/api/telegram-webhook?role=editor`
+- 팬: `https://배포주소/api/telegram-webhook?role=fan`
+
+텔레그램 봇에 웹훅을 등록한 뒤 `/api/health`에서 연결 설정 여부를 확인하고, 테스트 알림과 답장을 순서대로 시험합니다.
+
+## 주의사항
+
+- `prototypes` 폴더는 최종 앱 작업 대상이 아닙니다.
+- API 키·초대코드·Supabase 키를 채팅이나 GitHub에 올리지 않습니다.
+- PDF는 브라우저 인쇄 대화상자에서 PDF 저장을 선택합니다.
+- Amazon용 PDF는 현재 6×9인치 판형을 지원하는 초기 버전입니다. 실제 판매 전에는 Amazon의 최신 규격을 별도로 확인해야 합니다.

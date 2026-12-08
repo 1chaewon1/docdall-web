@@ -4,6 +4,7 @@
   "private": true,
   "description": "Docdall 편집실 웹 버전 (로컬 실행용)",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env server.js"
+    "dev": "node --env-file-if-exists=.env server.js",
+    "check": "node scripts/check.js"
   }
 }

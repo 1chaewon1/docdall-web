@@ -5,6 +5,11 @@ const fs = require("fs");
 const path = require("path");
 const ai = require("./api/ai.js");
 const log = require("./api/log.js");
+const telegram = require("./api/telegram.js");
+const telegramSchedule = require("./api/telegram-schedule.js");
+const coverImage = require("./api/cover-image.js");
+const health = require("./api/health.js");
+const telegramWebhook = require("./api/telegram-webhook.js");
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC = path.join(__dirname, "public");
@@ -15,6 +20,11 @@ http
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/api/ai") return ai(req, res);
     if (url.pathname === "/api/log") return log(req, res);
+    if (url.pathname === "/api/telegram") return telegram(req, res);
+    if (url.pathname === "/api/telegram-schedule") return telegramSchedule(req, res);
+    if (url.pathname === "/api/cover-image") return coverImage(req, res);
+    if (url.pathname === "/api/health") return health(req, res);
+    if (url.pathname === "/api/telegram-webhook") return telegramWebhook(req, res);
     const rel = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
     const file = path.normalize(path.join(PUBLIC, rel));
     if (!file.startsWith(PUBLIC)) { res.statusCode = 403; return res.end("forbidden"); }

@@ -53,6 +53,7 @@ module.exports = async function handler(req, res) {
         "x-api-key": process.env.ANTHROPIC_API_KEY,
         "anthropic-version": "2023-06-01",
       },
+      signal: AbortSignal.timeout(Number(process.env.DOCDALL_AI_TIMEOUT_MS || 45000)),
       body: JSON.stringify({ model, max_tokens: 16000, ...thinkingFor(model), messages: [{ role: "user", content: prompt }] }),
     });
     if (r.status === 429) return send(res, 429, { code: "rate_limited" });
