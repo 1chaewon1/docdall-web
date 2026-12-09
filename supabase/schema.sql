@@ -29,11 +29,28 @@ create table if not exists public.snapshots (
   primary key (session_id, book_id)
 );
 
+-- 4) 작가별 텔레그램 연결. 전화번호는 저장하지 않고 봇이 확인한 chat_id만 저장한다.
+create table if not exists public.telegram_connections (
+  session_id      text not null references public.sessions(session_id) on delete cascade,
+  book_id         text not null,
+  role            text not null default 'editor' check (role in ('editor', 'fan')),
+  connection_code text not null unique,
+  chat_id         text,
+  status          text not null default 'pending' check (status in ('pending', 'connected')),
+  created_at      timestamptz not null default now(),
+  connected_at    timestamptz,
+  updated_at      timestamptz not null default now(),
+  primary key (session_id, book_id, role)
+);
+create index if not exists telegram_connections_code_idx on public.telegram_connections (connection_code, status);
+create index if not exists telegram_connections_chat_idx on public.telegram_connections (chat_id, status);
+
 -- 4) 보안: 화면(브라우저)에서는 어떤 표도 읽거나 쓸 수 없게 막는다. 서버 함수만 비밀 키로 접근한다.
 alter table public.sessions  enable row level security;
 alter table public.events    enable row level security;
 alter table public.snapshots enable row level security;
-revoke all on public.sessions, public.events, public.snapshots from anon, authenticated;
+alter table public.telegram_connections enable row level security;
+revoke all on public.sessions, public.events, public.snapshots, public.telegram_connections from anon, authenticated;
 
 -- 5) 책별 진행 현황 (확정 시각·쓰기 시작 시각은 state 안에 들어 있다)
 create or replace view public.v_book_progress with (security_invoker = true) as
@@ -85,5 +102,5 @@ revoke all on public.v_book_progress, public.v_metric_summary, public.v_dropoff 
 -- 8) 서버 함수(service_role)가 기록 표를 읽고 쓸 수 있게 권한을 준다.
 --    새 프로젝트에서는 표를 만들어도 이 권한이 자동으로 붙지 않아, 빠뜨리면 저장이 403(42501)으로 거절된다.
 grant usage on schema public to service_role;
-grant select, insert, update, delete on public.sessions, public.events, public.snapshots to service_role;
+grant select, insert, update, delete on public.sessions, public.events, public.snapshots, public.telegram_connections to service_role;
 grant usage, select on all sequences in schema public to service_role;

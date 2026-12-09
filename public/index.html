@@ -38,6 +38,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-vi
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mark{font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.01em}
 .top-actions{display:flex;gap:6px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-top:1px solid var(--rule);padding-top:8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:0 0 auto;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--faint);padding:8px 12px 9px;font-size:13.5px;white-space:nowrap;border-radius:8px 8px 0 0}.tabs button:hover{background:var(--accent-wash);color:var(--ink)}.tabs button[aria-current="page"]{border-color:var(--accent);color:var(--ink);font-weight:600;background:var(--accent-wash)}
 .link{border:0;background:transparent;padding:6px 10px;border-radius:8px;font-size:14px;color:var(--soft)}
 .link:hover{background:var(--accent-wash);color:var(--ink)}
 .link b{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;margin-left:4px}
@@ -263,6 +264,7 @@ body[data-open="card"] #card,body[data-open="nav"] #nav{transform:none}
 .companion{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:14px 16px;display:flex;flex-direction:column;gap:12px}.companion-sec{display:flex;flex-direction:column;gap:4px}.companion-sec+.companion-sec{border-top:1px solid var(--rule);padding-top:10px}.companion-h{margin:0;font-size:12.5px;font-weight:600;color:var(--faint)}.companion p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink)}.companion .sub{font-size:13px;color:var(--soft)}.companion .alert{font-size:13px;font-weight:600;color:var(--mark)}.companion .ok{font-size:13px;font-weight:600;color:var(--accent)}
 @media (max-width:560px){.writebar{gap:6px;padding-block:8px 10px}.writebar .stat{width:100%;min-width:0;flex-basis:100%;font-size:12px;line-height:1.35}.writebar .btn{flex:1;min-width:0;padding-inline:8px;font-size:12px}.writebar #draftSave{flex:1.2}.companion{padding:12px}.companion p{font-size:14px}}
 .telegram-box{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:14px 16px;display:flex;flex-direction:column;gap:8px}.telegram-box p{margin:0;font-size:13.5px;line-height:1.6;color:var(--soft)}.telegram-box .telegram-status{font-size:13px;color:var(--accent)}
+.pageview{display:flex;flex-direction:column;gap:18px;padding-block:18px 40px}.pageview-head{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--rule);padding-bottom:16px}.pageview-kicker{font-size:12px;letter-spacing:.1em;color:var(--accent);font-weight:600}.pageview-head h1{margin:0;font-size:30px;line-height:1.35}.pageview-head p{margin:0;color:var(--soft);font-size:14px}.pageview-actions{display:flex;gap:8px;flex-wrap:wrap}.pagegate{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:18px;display:flex;flex-direction:column;gap:10px}.pagegate h2{margin:0;font-size:20px}.pagegate p{margin:0;color:var(--soft);font-size:14px}.feedback-section{display:flex;flex-direction:column;gap:8px}.feedback-section h3{margin:0;font-family:var(--f-body);font-size:14px;color:var(--accent)}.reader-feedback{border-top:1px solid var(--rule);padding-top:14px}
 .publish-box{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:16px;display:flex;flex-direction:column;gap:12px}.publish-box h3{margin:0;font-size:18px}.publish-box p{margin:0;color:var(--soft);font-size:14px;line-height:1.6}.publish-checks{display:grid;gap:7px;margin:0;padding:0;list-style:none}.publish-checks li{font-size:14px}.publish-checks .ready{color:var(--accent)}.publish-format{display:flex;gap:8px;flex-wrap:wrap}.publish-format label{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13px}.publish-format input{margin-right:5px}
 .cover-studio{border-top:1px solid var(--rule);padding-top:14px;display:flex;flex-direction:column;gap:10px}.cover-tabs{display:flex;gap:6px}.cover-tabs button{border:1px solid var(--rule);background:transparent;border-radius:7px;padding:6px 9px;color:var(--soft);cursor:pointer}.cover-tabs button.active{background:var(--ink);color:var(--paper)}.cover-fields{display:grid;gap:8px}.cover-fields label{display:grid;gap:4px;font-size:13px;color:var(--soft)}.cover-fields input,.cover-fields select{border:1px solid var(--rule);border-radius:7px;padding:7px 9px;background:var(--paper);color:var(--ink);font:inherit}.cover-preview{min-height:180px;border-radius:8px;padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#fff;background:linear-gradient(145deg,#334155,#0f172a);box-shadow:0 8px 20px #0002}.cover-preview.warm{background:linear-gradient(145deg,#b45309,#451a03)}.cover-preview.soft{background:linear-gradient(145deg,#64748b,#312e81)}.cover-preview b{font-size:20px;line-height:1.35}.cover-preview small{font-size:12px;opacity:.85}.cover-preview span{font-size:13px}.cover-hint{font-size:12.5px;color:var(--soft)}
 </style>
@@ -275,6 +277,7 @@ body[data-open="card"] #card,body[data-open="nav"] #nav{transform:none}
       <button type="button" class="link" id="openNav" aria-controls="nav">내 책</button>
     </div>
   </div>
+  <nav class="tabs" id="tabs" aria-label="Docdall 주요 단계"></nav>
   <div class="progress" id="progress"></div>
 </header>
 
@@ -1497,7 +1500,7 @@ function exportBookAsEpub(){
   const centralBytes=[];let centralSize=0;central.forEach(c=>{const h=new Uint8Array([80,75,1,2,20,0,20,0,0,0,0,0,0,0,0,0,...u32(c.crc),...u32(c.size),...u32(c.size),...u16(c.name.length),0,0,0,0,0,0,0,0,...u32(c.offset),...c.name]);centralBytes.push(h);centralSize+=h.length;});const end=new Uint8Array([80,75,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(centralSize),...u32(offset),0,0]);const blob=new Blob([...chunks,...centralBytes,end],{type:"application/epub+zip"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(S.title||"docdall-book").replace(/[\\/:*?"<>|]/g,"_")+".epub";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function renderPublish(m){
-  const box=el("section","publish-box"), back=el("button","btn soft","← 집필 화면으로"); back.type="button"; back.onclick=()=>{view="write";renderAll();};
+  const box=el("section","publish-box"), back=el("button","btn soft","← 집필 화면으로"); back.type="button"; back.onclick=()=>goTab("write");
   box.append(back,el("h3","","출판 제작 준비"),el("p","","집필이 모두 끝났어요. 이제 표지와 본문을 출판 형식에 맞게 준비할 수 있어요."));
   const checks=el("ul","publish-checks"); ["모든 챕터·소제목 집필 완료","앞표지 생성 준비","뒤표지·책등 생성 준비","출판 규격 선택 준비"].forEach((x,i)=>checks.append(el("li",i===0?"ready":"","✓ "+x))); box.append(checks);
   const fmt=el("div","publish-format"), fmtNote=el("p","cover-hint"); const formatText=()=>S.publication.format==="amazon"?"Amazon용 PDF: 6×9인치 판형으로 인쇄 저장됩니다.":S.publication.format==="epub"?"EPUB: 화면 크기에 따라 글이 다시 배치되는 전자책 파일입니다.":"일반 PDF: A5 판형으로 인쇄 저장됩니다."; [["pdf","일반 PDF"],["amazon","Amazon용 PDF"],["epub","EPUB" ]].forEach(([v,l])=>{const label=el("label"),r=el("input");r.type="radio";r.name="publishFormat";r.value=v;r.checked=(S.publication&&S.publication.format||"pdf")==v;r.onchange=()=>{S.publication.format=v;fmtNote.textContent=formatText();save();};label.append(r,document.createTextNode(l));fmt.append(label);}); fmtNote.textContent=formatText(); box.append(el("b","","출판 형식"),fmt,fmtNote);
@@ -1575,9 +1578,23 @@ function telegramFanMessage(){
   const p=S.persona&&S.persona.chosen, name=p&&p.name||"독자";
   return ["💬 Docdall 독자 응원","책: "+(S.title || bookTitle(S)),name+"님이 기다리고 있어요.",p&&p.wants||"다음 이야기가 궁금해요."].join("\n");
 }
-function telegramCard(){
+function telegramCardLegacy(){
   const box=el("div","telegram-box"); box.append(el("b","jua","텔레그램 알림"),el("p","","서버에 텔레그램 봇을 연결하면 오늘의 집필 일정과 응원 메시지를 받을 수 있어요. 봇 토큰은 화면이나 저장소에 저장하지 않습니다."));
   const status=el("p","telegram-status"); status.id="telegramStatus"; const btn=el("button","btn soft","편집자 테스트 알림"); btn.type="button"; btn.onclick=async()=>{btn.disabled=true;status.textContent="보내는 중이에요…";try{let code="";try{code=localStorage.getItem(INVITE_KEY)||"";}catch(e){} const r=await fetch("/api/telegram",{method:"POST",headers:{"content-type":"application/json","x-invite-code":code},body:JSON.stringify({role:"editor",message:telegramMessage()})}); const o=await r.json().catch(()=>({})); if(r.ok&&o.ok)status.textContent="편집자 테스트 알림을 보냈어요. 텔레그램에서 확인해 주세요."; else if(o.code==="telegram_not_configured")status.textContent="편집자 봇 설정이 아직 없어요."; else status.textContent="알림을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.";}catch(e){status.textContent="서버에 연결하지 못했어요.";}btn.disabled=false;}; const fan=el("button","btn soft","팬 테스트 알림"); fan.type="button"; fan.onclick=async()=>{fan.disabled=true;status.textContent="보내는 중이에요…";try{let code="";try{code=localStorage.getItem(INVITE_KEY)||"";}catch(e){} const r=await fetch("/api/telegram",{method:"POST",headers:{"content-type":"application/json","x-invite-code":code},body:JSON.stringify({role:"fan",message:telegramFanMessage()})}); const o=await r.json().catch(()=>({})); if(r.ok&&o.ok)status.textContent="팬 테스트 알림을 보냈어요. 텔레그램에서 확인해 주세요."; else if(o.code==="telegram_not_configured")status.textContent="팬 봇 설정이 아직 없어요."; else status.textContent="알림을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.";}catch(e){status.textContent="알림을 보내지 못했어요.";}fan.disabled=false;}; box.append(btn,fan,status); return box;
+}
+function telegramCard(){
+  const box=el("div","telegram-box"); box.append(el("b","jua","텔레그램 알림"),el("p","","전화번호 없이 이 책과 작가님의 텔레그램 대화방을 연결해요."));
+  const status=el("p","telegram-status");
+  const connect=el("button","btn soft","텔레그램 연결하기"); connect.type="button";
+  const test=el("button","btn soft","편집자 테스트 알림"); test.type="button"; test.disabled=true;
+  const fan=el("button","btn soft","팬 테스트 알림"); fan.type="button"; fan.disabled=true;
+  let inv=""; try{inv=localStorage.getItem(INVITE_KEY)||"";}catch(e){}
+  const auth={"content-type":"application/json","x-invite-code":inv}, withBook={sid:sid(),bookId:S.id,role:"editor"};
+  function showConnected(){status.textContent="연결됐어요. 이 책의 알림을 받을 텔레그램 대화방이 준비됐습니다.";connect.textContent="텔레그램 다시 연결하기";test.disabled=false;fan.disabled=false;}
+  async function refresh(){try{const r=await fetch(`/api/telegram-connect?sid=${encodeURIComponent(withBook.sid)}&bookId=${encodeURIComponent(withBook.bookId)}`,{headers:auth});const o=await r.json().catch(()=>({}));if(o.status==="connected")showConnected();else status.textContent=o.status==="pending"?"연결 코드가 발급됐어요. 텔레그램 봇에서 Start를 눌러 주세요.":"아직 연결되지 않았어요.";}catch(e){status.textContent="연결 상태를 확인하지 못했어요.";}}
+  connect.onclick=async()=>{connect.disabled=true;status.textContent="연결 코드를 만드는 중이에요…";try{const r=await fetch("/api/telegram-connect",{method:"POST",headers:auth,body:JSON.stringify(withBook)});const o=await r.json().catch(()=>({}));if(r.ok&&o.connectionCode){status.textContent=`연결 코드 ${o.connectionCode} · 텔레그램 봇에서 Start를 눌러 주세요.`;if(o.botUrl){const open=el("a","btn soft","텔레그램 봇 열기");open.href=o.botUrl;open.target="_blank";open.rel="noopener";box.insertBefore(open,status);}}else status.textContent=o.code==="connection_store_not_configured"?"연결 저장소 설정이 아직 없어요.":"연결 코드를 만들지 못했어요.";}catch(e){status.textContent="서버에 연결하지 못했어요.";}connect.disabled=false;};
+  async function send(message,role,button,ok){button.disabled=true;status.textContent="보내는 중이에요…";try{const r=await fetch("/api/telegram",{method:"POST",headers:auth,body:JSON.stringify({sid:withBook.sid,bookId:withBook.bookId,role,message})});const o=await r.json().catch(()=>({}));status.textContent=r.ok&&o.ok?ok:(o.code==="telegram_not_connected"?"먼저 텔레그램을 연결해 주세요.":"알림을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.");}catch(e){status.textContent="서버에 연결하지 못했어요.";}button.disabled=false;}
+  test.onclick=()=>send(telegramMessage(),"editor",test,"편집자 테스트 알림을 보냈어요. 텔레그램에서 확인해 주세요."); fan.onclick=()=>send(telegramFanMessage(),"fan",fan,"팬 테스트 알림을 보냈어요. 텔레그램에서 확인해 주세요."); box.append(connect,test,fan,status); refresh(); return box;
 }
 function scheduleCard(){
   const box = el("div", "wbox"); if(S.toc.status !== "chosen" || !S.toc.chapters.length) return box;
@@ -1674,8 +1691,8 @@ function renderWriteCompanion(ch, unit){
   const add=(title,body,cls)=>{const sec=el("section","companion-sec"),h=el("h3","companion-h",title),p=el("p",cls||"",body);sec.append(h,p);box.append(sec);};
   const ref=resolveScheduleRef(unit), st=writeScheduleStatus(ref); add("현재 일정", st.range, "sub"); if(st.notice)add("일정 안내",st.notice,st.tone==="normal"?"sub":st.tone);
   if(ref && ref.status !== "done"){ const done=el("button","btn soft","이 소제목 완료 표시"); done.type="button"; done.onclick=()=>{ref.status="done";ref.late=false;ref.delayDays=0;addEvent(`「${unit.sectionTitle||unit.chapter}」 집필을 완료했어요`);save();renderMain();}; box.append(done); }
-  add("독자의 응원과 기대",readerCheerMessage(unit));
-  const d=findDraft(ch), reviewText=d&&d.review ? "최근 피드백이 아래에 있어요. 본문 아래 피드백을 확인해 보세요." : "저장 후 ‘피드백 받기’를 누르면 편집자의 의견이 이 아래에 나타나요."; add("편집자의 피드백",reviewText,"sub");
+  add("독자 페르소나의 응원과 기대",readerCheerMessage(unit));
+  const d=findDraft(ch), reviewText=d&&d.review ? "최근 AI 피드백이 아래에 있어요. 편집자와 독자의 반응을 확인해 보세요." : "저장 후 ‘피드백 받기’를 누르면 AI 편집자와 독자 페르소나의 의견이 이 아래에 나타나요."; add("AI 피드백",reviewText,"sub");
 }
 function clock(t){ return new Date(t).toLocaleString("ko-KR", {month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit"}); }
 function renderWrite(m){
@@ -1685,7 +1702,7 @@ function renderWrite(m){
   const ch = curUnit.key;
   S.writeNow = ch;
   const box = el("section", "writer");
-  const back = el("button", "btn soft", "← 기획서로"); back.type = "button"; back.onclick = () => { view = null; renderAll(); window.scrollTo(0, 0); };
+  const back = el("button", "btn soft", "← 일정으로"); back.type = "button"; back.onclick = () => goTab("schedule");
   const l = el("label", "wrow"); l.append(el("span", "", "쓰고 있는 부분"));
   const sel = el("select"); sel.id = "draftChapter";
     list.forEach(u => { const d = findDraft(u.key); const mark = d && d.body && d.body.trim() ? " · 쓰는 중" : ""; const sched = u.schedule ? ` (${u.schedule})` : ""; const gone = u.gone ? " (지금 목차에 없음)" : ""; const o = el("option", "", u.label + sched + gone + mark); o.value = u.key; sel.append(o); });
@@ -1710,7 +1727,7 @@ function renderWrite(m){
   copy.onclick = async () => { try{ await navigator.clipboard.writeText(ta.value); showDraftState("복사했어요."); }catch(e){ showDraftState("복사가 막혀 있어요. 글을 직접 선택해 복사해 주세요.", true); } };
   const sv = el("button", "btn", "저장"); sv.type = "button"; sv.id = "draftSave"; sv.onclick = () => saveDraft(ch);
   const check = el("button", "btn soft", "맞춤법 검사"); check.type = "button"; check.id = "proofRun"; check.onclick = () => runProof(ch);
-  const ask = el("button", "btn soft", "피드백 받기"); ask.type = "button"; ask.id = "reviewRun"; ask.onclick = () => runReview(ch);
+  const ask = el("button", "btn soft", "AI 피드백 받기"); ask.type = "button"; ask.id = "reviewRun"; ask.onclick = () => requestReview(ch);
   bar.append(stat, check, ask, copy, sv);
   ta.oninput = () => {
     let d = findDraft(ch); if(!d || (curUnit.sectionId && !d.sectionId)){ d = {chapter:curUnit.chapter, sectionId:curUnit.sectionId || "", sectionTitle:curUnit.sectionTitle || "", body:"", savedBody:"", savedAt:0}; (S.drafts || (S.drafts = [])).push(d); }
@@ -1930,8 +1947,14 @@ function cleanReview(v, text){ // 모양을 맞추고, 원고에 없는 인용�
   };
   return out.criteria.length || out.next.length ? out : null;
 }
+async function requestReview(ch){
+  const d=findDraft(ch); if(!d || !d.body.trim()) return;
+  if(d.body !== d.savedBody){ await saveDraft(ch); const latest=findDraft(ch); if(!latest || latest.body !== latest.savedBody){ runReview(ch); return; } }
+  runReview(ch);
+}
 async function runReview(ch){
   const d = findDraft(ch); if(!d || d.body.trim().length < REVIEW_MIN || (review && review.running)) return;
+  if(d.body !== d.savedBody){ review = {book:S.id, chapter:ch, running:false, error:"save_first"}; renderReview(); revealReview(); return; }
   const text = d.body, job = review = {book:S.id, chapter:ch, running:false, error:""};
   if(text.length > REVIEW_MAX){ job.error = "too_long"; renderReview(); revealReview(); return; }
   job.running = true; d.reviewHidden = false;
@@ -1953,9 +1976,10 @@ function renderReview(){
   const saved = d && d.review, busyNow = job && job.running, error = job && !job.running && job.error;
   p.textContent = ""; p.hidden = !(saved || busyNow || error); if(p.hidden) return;
   const button = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
-  const head = el("div", "proof-head"), title = el("b", "", "글 피드백"), acts = el("span"); head.append(title, acts); p.append(head);
+  const head = el("div", "proof-head"), title = el("b", "", "AI 피드백"), acts = el("span"); head.append(title, acts); p.append(head);
   if(busyNow){ title.setAttribute("role", "status"); title.textContent = "기획서를 곁에 두고 글을 읽는 중이에요…"; return; }
-  if(error) p.append(el("p", "note warn", error === "too_long" ? `한 번에 ${REVIEW_MAX.toLocaleString("ko-KR")}자까지 읽을 수 있어요. 장을 나눠 주세요.`
+  if(error) p.append(el("p", "note warn", error === "save_first" ? "먼저 원고를 저장해 주세요. 저장한 원고를 기준으로 AI가 읽어요."
+    : error === "too_long" ? `한 번에 ${REVIEW_MAX.toLocaleString("ko-KR")}자까지 읽을 수 있어요. 장을 나눠 주세요.`
     : error === "invite_required" ? "초대 코드가 맞지 않아요. 다시 누르면 코드를 다시 물어볼게요."
     : error === "rate_limited" ? "요청이 조금 몰렸어요. 잠시 뒤에 다시 눌러 주세요."
     : "피드백을 받지 못했어요. 글은 그대로 있으니 다시 눌러 주세요."));
@@ -1964,18 +1988,18 @@ function renderReview(){
   acts.append(button("닫기", "link", () => { d.reviewHidden = true; if(job) review = null; saveLocal(); renderReview(); }));
   const r = saved.result;
   p.append(el("p", "fine", clock(saved.at) + "에 받은 피드백" + (saved.base !== d.body ? " · 그 뒤로 글이 바뀌었어요." : "")));
-  const section = (name, nodes) => { if(!nodes.length) return; const s = el("section"); s.append(el("h3", "", name), ...nodes); p.append(s); };
+  const section = (name, nodes, cls="") => { if(!nodes.length) return; const s = el("section", "feedback-section" + (cls ? " " + cls : "")); s.append(el("h3", "", name), ...nodes); p.append(s); };
   const quoted = q => { const b = button("“" + q + "”", "where quote", () => { const ta = $("draftBody"), at = ta ? ta.value.indexOf(q) : -1; if(at < 0) return; ta.focus(); ta.setSelectionRange(at, at + q.length); ta.scrollIntoView({block:"center"}); }); b.title = "글에서 위치 보기"; return b; };
   const item = (...nodes) => { const x = el("div", "item"); x.append(...nodes); return x; };
-  section("기획서에 비춰 보면", r.criteria.map(c => { const row = el("div", "crit"), tag = el("span", "tag", c.reached === "yes" ? "닿았어요" : c.reached === "no" ? "아직이에요" : "조금 닿았어요"); tag.dataset.s = c.reached; row.append(el("b", "", c.name), tag); return item(row, el("p", "", c.comment)); }));
-  section("잘 닿은 곳", r.good.map(g => item(...(g.quote ? [quoted(g.quote)] : []), el("p", "", g.why))));
+  section("편집자 피드백 · 기획서에 비춰 보면", r.criteria.map(c => { const row = el("div", "crit"), tag = el("span", "tag", c.reached === "yes" ? "닿았어요" : c.reached === "no" ? "아직이에요" : "조금 닿았어요"); tag.dataset.s = c.reached; row.append(el("b", "", c.name), tag); return item(row, el("p", "", c.comment)); }));
+  section("편집자 피드백 · 잘 닿은 곳", r.good.map(g => item(...(g.quote ? [quoted(g.quote)] : []), el("p", "", g.why))));
   if(saved.reader && (r.reader.reaction || r.reader.questions.length)){
     const nodes = [];
     if(r.reader.reaction) nodes.push(el("p", "", r.reader.reaction));
     if(r.reader.questions.length){ const ul = el("ul", "needs"); r.reader.questions.forEach(q => ul.append(el("li", "", q))); nodes.push(ul); }
-    section(`${saved.reader}님이 읽고 (AI가 그려 본 독자)`, nodes);
+    section(`${saved.reader}님이 읽고`, nodes, "reader-feedback");
   }
-  section("더 써 보면 좋을 곳", r.next.map(n => item(...(n.quote ? [quoted(n.quote)] : []), el("p", "", n.question))));
+  section("편집자 피드백 · 더 써 보면 좋을 곳", r.next.map(n => item(...(n.quote ? [quoted(n.quote)] : []), el("p", "", n.question))));
   p.append(el("p", "fine", "AI의 의견이라 틀릴 수 있어요. 받아들일지는 작가님이 정하고, 글도 작가님이 고쳐요."));
 }
 function showDraftState(text, warn){ const s = $("draftState"); if(!s) return; s.textContent = text; s.className = warn ? "warn" : ""; }
@@ -1986,7 +2010,7 @@ function updateDraftBar(ch){
   const dirty = d.body !== d.savedBody;
   const btn = $("draftSave"); if(btn) btn.disabled = draftSaving || !dirty;
   const check = $("proofRun"); if(check) check.disabled = !d.body.trim() || !!(proof && proof.running);
-  const ask = $("reviewRun"); if(ask) ask.disabled = d.body.trim().length < REVIEW_MIN || !!(review && review.running);
+  const ask = $("reviewRun"); if(ask){ ask.disabled = d.body.trim().length < REVIEW_MIN || !!(review && review.running); ask.textContent = d.body !== d.savedBody ? "저장 후 AI 피드백 받기" : "AI 피드백 받기"; }
   if(draftSaving) showDraftState("저장하는 중이에요…");
   else if(!d.savedAt) showDraftState(d.body ? "아직 서버에 저장하지 않았어요." : "");
   else if(dirty) showDraftState(`저장하지 않은 변경이 있어요. (마지막 저장 ${clock(d.savedAt)})`);
@@ -2114,16 +2138,70 @@ function renderNav(){
   nb.append(el("p", "fine", "내 책은 이 브라우저에 저장돼요. Docdall의 편집자는 AI가 맡고 있어요."));
 }
 
+const APP_TABS = [
+  {key:"start", label:"시작하기", kicker:"01 · Start"},
+  {key:"plan", label:"기획 대화", kicker:"02 · Plan"},
+  {key:"schedule", label:"일정", kicker:"03 · Schedule"},
+  {key:"write", label:"집필", kicker:"04 · Write"},
+  {key:"publish", label:"출판 준비", kicker:"05 · Publish"},
+];
+function activeTab(){
+  if(view === "schedule") return "schedule";
+  if(view === "write") return "write";
+  if(view === "publish") return "publish";
+  if(view === "plan") return "plan";
+  if(view === "intro" || view === "home") return "start";
+  if(S && S.locked) return "plan";
+  return "plan";
+}
+function renderTabs(){
+  const nav=$("tabs"); if(!nav) return; nav.textContent=""; nav.hidden=!S || S.phase === "welcome";
+  APP_TABS.forEach(tab=>{const b=el("button", "", tab.label); b.type="button"; b.dataset.tab=tab.key; b.setAttribute("aria-current", activeTab()===tab.key?"page":"false"); b.onclick=()=>goTab(tab.key); nav.append(b);});
+}
+function goTab(key){
+  if(busy || !S) return;
+  if(key === "start") view = S.phase === "welcome" ? "intro" : "home";
+  else if(key === "plan") view = S.locked ? "plan" : null;
+  else view = key;
+  guideFocus = null; setPane("chat"); renderAll(); window.scrollTo(0,0);
+}
+function pageHeader(m, tab, title, desc){
+  const h=el("header","pageview-head"); h.append(el("div","pageview-kicker",tab.kicker),el("h1","",title),el("p","",desc)); m.append(h);
+}
+function pageGate(m, title, desc, actionText, action){
+  const box=el("section","pagegate"); box.append(el("h2","",title),el("p","",desc)); const b=el("button","btn",actionText); b.type="button"; b.onclick=action; box.append(b); m.append(box);
+}
+function renderHomePage(m){
+  const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[0],S.title?`${bookTitle(S)} 편집실`:"오늘의 편집실","지금 어디까지 왔고, 다음에 무엇을 하면 되는지 한눈에 확인해 보세요.");
+  const box=el("section","pagegate"); const next=allWritingDone()?"출판 준비":"집필"; box.append(el("h2","",allWritingDone()?"원고가 모두 준비됐어요.":S.locked?"이제 한 부분씩 써 볼까요?":"기획 대화부터 시작해 볼까요?"),el("p","",allWritingDone()?"표지와 출판용 파일을 준비할 수 있어요.":S.locked?"일정에서 오늘 쓸 부분을 확인하고 집필 화면으로 이동하세요.":"작가님의 이야기를 들려주시면 책의 방향을 함께 잡아 드릴게요.")); const b=el("button","btn",allWritingDone()?"출판 준비로 가기":S.locked?"일정 확인하기":"기획 대화 시작하기"); b.type="button"; b.onclick=()=>goTab(next === "출판 준비"?"publish":S.locked?"schedule":"plan"); box.append(b); wrap.append(box); m.append(wrap);
+}
+function renderSchedulePage(m){
+  const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[2],"집필 일정","오늘 쓸 부분과 Telegram 알림을 이곳에서 관리해요.");
+  if(!S.locked){ pageGate(wrap,"기획서를 먼저 확정해 주세요.","목차가 정해지면 소제목별 집필 일정을 만들 수 있어요.","기획 대화로 가기",()=>goTab("plan")); m.append(wrap); return; }
+  wrap.append(scheduleCard(),telegramCard()); m.append(wrap);
+}
+function renderWritePage(m){
+  if(!S.locked){ const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[3],"집필","기획서와 목차를 먼저 정하면 각 소제목을 써 내려갈 수 있어요."); pageGate(wrap,"집필을 시작하려면 기획서를 확정해 주세요.","확정한 뒤 일정에서 오늘의 집필을 고르고 원고를 작성할 수 있어요.","기획 대화로 가기",()=>goTab("plan")); m.append(wrap); return; }
+  const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[3],"집필","오늘의 소제목을 쓰고, AI 편집자와 독자 페르소나의 반응을 받아 보세요."); renderWrite(wrap); m.append(wrap);
+}
+function renderPublishPage(m){
+  if(!S.locked){ const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[4],"출판 준비","원고를 완성한 뒤 표지와 출판용 파일을 준비해요."); pageGate(wrap,"아직 출판 준비 단계가 아니에요.","기획서를 확정하고 원고를 모두 완료하면 출판 준비를 시작할 수 있어요.","집필로 가기",()=>goTab("write")); m.append(wrap); return; }
+  if(!allWritingDone()){ const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[4],"출판 준비","원고를 완성한 뒤 표지와 출판용 파일을 준비해요."); pageGate(wrap,"아직 완료되지 않은 원고가 있어요.","모든 소제목을 완료하면 출판 준비를 시작할 수 있어요.","집필로 가기",()=>goTab("write")); m.append(wrap); return; }
+  const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[4],"출판 준비","표지와 출판용 파일을 준비해요."); renderPublish(wrap); m.append(wrap);
+}
 function renderMain(){
   const m = $("main"); m.textContent = "";
   renderProgress();
+  renderTabs();
   if(view === "intro") return renderWelcome(m, true);
+  if(view === "home") return renderHomePage(m);
   if(view === "guide") return renderGuideDoc(m);
   if(view === "plan") return renderPlanView(m);
-  if(view === "write" && S.locked) return renderWrite(m);
-  if(view === "publish" && S.locked) return renderPublish(m);
+  if(view === "schedule") return renderSchedulePage(m);
+  if(view === "write") return renderWritePage(m);
+  if(view === "publish") return renderPublishPage(m);
   if(S.phase === "welcome") return renderWelcome(m);
-  if(isDone()) return renderDone(m);
+  if(isDone()) return renderHomePage(m);
   const log = el("div", "log"); log.id = "log"; log.setAttribute("aria-live", "polite");
   S.log.forEach((x, i) => log.append(renderMsg(x, i)));
   if(busy) log.append(typingRow());
