@@ -60,6 +60,17 @@ function context(state) {
   const chapters=state.toc&&Array.isArray(state.toc.chapters)?state.toc.chapters.map(c=>({title:c.title,sections:(c.sections||[]).map(s=>({title:typeof s==="string"?s:s.title,status:s.status,dueDate:s.dueDate}))})): [];
   return JSON.stringify({title:state.title||"내 책",persona:state.persona&&state.persona.chosen||null,chapters}).slice(0,9000);
 }
+function threadText(state, role, chatId) {
+  const key = role + ":" + chatId, rows = state && state.telegramThreads && Array.isArray(state.telegramThreads[key]) ? state.telegramThreads[key] : [];
+  return rows.slice(-8).map(x => (x.from === "author" ? "작가" : role === "fan" ? "독자 페르소나" : "편집자") + ": " + x.text).join("\n");
+}
+function rememberThread(state, role, chatId, authorText, replyText) {
+  if(!state) return;
+  if(!state.telegramThreads || typeof state.telegramThreads !== "object") state.telegramThreads = {};
+  const key=role+":"+chatId, rows=Array.isArray(state.telegramThreads[key])?state.telegramThreads[key]:[];
+  rows.push({from:"author",text:String(authorText).slice(0,1000),at:new Date().toISOString()},{from:role,text:String(replyText).slice(0,1400),at:new Date().toISOString()});
+  state.telegramThreads[key]=rows.slice(-12);
+}
 async function answerCallback(token, id, text) {
   if (!token || !id) return;
   await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({ callback_query_id:id, text }) }).catch(() => {});
@@ -78,14 +89,14 @@ module.exports = async function handler(req,res) {
     if(startCode){
       const pending=await findByCode(startCode[1]);
       if(!pending)return send(res,200,{ok:true,ignored:true});
-      const sent=await sendTelegram("Docdall 연결 요청을 확인했어요. 이 책의 알림을 이 대화방으로 연결할까요?","editor",chatId,{reply_markup:{inline_keyboard:[[{text:"연결 승인",callback_data:"docdall:approve:"+pending.connection_code}]]}});
+      const sent=await sendTelegram("Docdall 연결 요청을 확인했어요. 이 책의 알림을 이 대화방으로 연결할까요?",role,chatId,{reply_markup:{inline_keyboard:[[{text:"연결 승인",callback_data:"docdall:approve:"+pending.connection_code}]]}});
       return sent.ok?send(res,200,{ok:true,pending:true}):send(res,502,{code:sent.code});
     }
     const approve=callbackData.match(/^docdall:approve:([A-Za-z0-9]+)$/i);
     if(approve){
       const result=await connectCode(approve[1],chatId);
       await answerCallback(cfg.token,callback.id,result.ok?"연결됐어요":"연결 코드가 만료됐어요");
-      if(result.ok) await sendTelegram("연결이 완료됐어요. 이제 Docdall에서 이 책의 알림을 받을 수 있어요.","editor",chatId);
+      if(result.ok) await sendTelegram("연결이 완료됐어요. 이제 Docdall에서 이 책의 알림을 받을 수 있어요.",role,chatId);
       return send(res,200,{ok:true,connected:result.ok});
     }
     if(!msg||!text)return send(res,200,{ok:true,ignored:true});
@@ -119,9 +130,12 @@ module.exports = async function handler(req,res) {
     const prompt=role==="fan"
       ? "너는 Docdall 책의 독자 페르소나다. 따뜻하고 짧게 답한다. 일정 변경을 직접 실행하지 말고, 필요하면 작가에게 확인이 필요하다고 말한다."
       : "너는 Docdall의 출판 편집자다. 작가의 질문에 짧고 구체적으로 답한다. 일정 변경은 바로 적용하지 말고 변경안을 확인받아야 한다고 말한다.";
-    const result=await askClaude(prompt+"\n\n[현재 책 정보]\n"+context(state)+"\n\n[텔레그램에서 작가가 보낸 말]\n"+text+"\n\n한국어 3문장 이내로 답해라.", "fast");
+    const history=threadText(state,role,chatId);
+    const result=await askClaude(prompt+"\n\n[현재 책 정보]\n"+context(state)+(history?"\n\n[이 Telegram 대화의 최근 맥락]\n"+history:"")+"\n\n[텔레그램에서 작가가 보낸 말]\n"+text+"\n\n한국어 3문장 이내로 답해라.", "fast");
     if(!result.ok)return send(res,502,{code:result.code});
     const sent=await sendTelegram(result.text,role,chatId);
-    return sent.ok?send(res,200,{ok:true,replied:true,messageId:sent.messageId}):send(res,502,{code:sent.code});
+    if(!sent.ok)return send(res,502,{code:sent.code});
+    rememberThread(state,role,chatId,text,result.text); if(connection) await saveState(state,connection);
+    return send(res,200,{ok:true,replied:true,messageId:sent.messageId});
   } catch(e) { console.error("telegram webhook error",e&&e.message); return send(res,400,{code:"bad_request"}); }
 };

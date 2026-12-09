@@ -11,9 +11,11 @@
 
 ## 주요 흐름
 
-`기획서 대화 → 추천 목차 → 챕터·소제목 확인 → 집필 일정 → 소제목별 집필 → 일정 조정 → 집필 완료 → 표지·출판 제작`
+`시작하기 → 기획 대화 → 일정 → 집필 → 출판 준비`
 
 목차는 `챕터 > 소제목` 구조이며, 소제목마다 별도의 원고와 일정 상태를 가집니다.
+
+집필 화면에서는 원고를 저장한 뒤 AI 편집자 피드백과 책의 타겟 독자 페르소나 피드백을 받을 수 있습니다. 두 역할은 웹 화면과 Telegram에서 같은 인격 설정을 사용합니다.
 
 ## 환경 설정
 
@@ -23,6 +25,7 @@
 - `DOCDALL_INVITE`: 배포 앱 초대코드 검사
 - `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`: 동의한 참여자의 기록 저장
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`: 기존 단일 봇 알림
+- `TELEGRAM_BOT_USERNAME`: 연결 버튼이 열 Telegram 봇 사용자 이름
 - `TELEGRAM_EDITOR_BOT_TOKEN`, `TELEGRAM_EDITOR_CHAT_ID`: 편집자 봇 알림
 - `TELEGRAM_FAN_BOT_TOKEN`, `TELEGRAM_FAN_CHAT_ID`: 팬 봇 응원 알림
 - `TELEGRAM_EDITOR_WEBHOOK_SECRET`, `TELEGRAM_FAN_WEBHOOK_SECRET`: 텔레그램 답장 수신 보호값
@@ -40,7 +43,8 @@
 5. 일정 조정에서 전체 일정 이동과 원래 일정 유지가 모두 작동하는지 확인합니다.
 6. 모든 집필 단위를 완료 처리한 뒤 출판 제작 화면이 나타나는지 확인합니다.
 7. 일반 PDF, Amazon용 PDF, EPUB 선택과 내보내기를 확인합니다.
-8. 편집자·팬 텔레그램 테스트 알림과 예약 알림을 확인합니다.
+8. 일정 탭에서 Telegram 연결 코드를 만들고 봇의 `/start 연결코드`와 연결 승인을 확인합니다.
+9. 연결된 작가에게만 편집자 알림과 독자 페르소나 알림이 가는지 확인합니다.
 
 텔레그램 답장 기능은 편집자·팬 봇의 웹훅 주소를 각각 `/api/telegram-webhook?role=editor`, `/api/telegram-webhook?role=fan`으로 등록한 뒤 사용합니다. 일반 답장은 현재 책 정보를 Claude에 전달해 역할에 맞게 답합니다. 편집자에게 “N일 미뤄줘”라고 말하면 “확인”을 받은 뒤 미완료 일정 전체를 이동합니다.
 
@@ -56,9 +60,9 @@
 
 ## Vercel에 배포할 때
 
-Vercel 프로젝트의 Root Directory를 반드시 `result/docdall-web`로 지정합니다. 저장소 최상위가 아니라 이 폴더를 배포해야 `public/index.html`과 `api`가 함께 올라갑니다. 별도 Build Command는 필요하지 않습니다.
+이 저장소는 앱 파일이 저장소 최상위에 있으므로 Vercel 프로젝트의 Root Directory는 비워 두거나 저장소 루트(`/`)로 둡니다. 별도 Build Command는 필요하지 않습니다.
 
-환경변수에는 최소한 `ANTHROPIC_API_KEY`, `DOCDALL_INVITE`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`를 넣습니다. 텔레그램을 쓸 때는 편집자·팬 봇 토큰과 대화방 ID, 웹훅 보안값도 추가합니다.
+환경변수에는 최소한 `ANTHROPIC_API_KEY`, `DOCDALL_INVITE`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`을 넣습니다. 연결 방식에서는 고정 `TELEGRAM_CHAT_ID` 없이 `telegram_connections`의 작가별 `chat_id`를 우선 사용합니다.
 
 배포 후 웹훅 주소는 다음과 같습니다.
 

@@ -2,6 +2,7 @@
 const { send } = require("../lib/guard");
 const { sendTelegram } = require("../lib/telegram");
 const { findByBook } = require("../lib/telegram-connections");
+const { telegramConfig } = require("../lib/telegram");
 
 function allowed(req) {
   const secret = process.env.DOCDALL_CRON_SECRET || "";
@@ -14,11 +15,10 @@ async function latestStates() {
   if (!base || !key) return { error: "supabase_not_configured" };
   const sessionId=String(process.env.DOCDALL_SCHEDULE_SESSION_ID||"").trim();
   const bookId=String(process.env.DOCDALL_SCHEDULE_BOOK_ID||"").trim();
-  if(process.env.VERCEL && !sessionId && !bookId) return { error: "schedule_target_not_configured" };
   const headers = { apikey: key, accept: "application/json" }; if (key.startsWith("eyJ")) headers.authorization = "Bearer " + key;
   const filters=[]; if(sessionId) filters.push(`session_id=eq.${encodeURIComponent(sessionId)}`); if(bookId) filters.push(`book_id=eq.${encodeURIComponent(bookId)}`);
   const query=filters.length?`&${filters.join("&")}`:"";
-  const r = await fetch(`${base}/rest/v1/snapshots?select=session_id,book_id,state,updated_at&order=updated_at.desc&limit=20${query}`, { headers });
+  const r = await fetch(`${base}/rest/v1/snapshots?select=session_id,book_id,state,updated_at&order=updated_at.desc&limit=100${query}`, { headers });
   if (!r.ok) return { error: "snapshot_read_failed" };
   return { states: await r.json() };
 }
@@ -65,5 +65,21 @@ function fanMessageFor(state) {
 module.exports = async function handler(req,res){
   if(req.method!=="GET")return send(res,405,{code:"method_not_allowed"});
   if(!allowed(req))return send(res,401,{code:"cron_unauthorized"});
-  try{const data=await latestStates();if(data.error)return send(res,503,{code:data.error});const row=data.states&&data.states[0];const state=row&&row.state;const message=messageFor(state);if(!message)return send(res,200,{ok:true,sent:false,reason:"no_schedule"});const editorConnection=row?await findByBook(row.session_id,row.book_id,"editor"):null;const editor=await sendTelegram(message,"editor",editorConnection&&editorConnection.chat_id);if(!editor.ok)return send(res,editor.code==="telegram_not_configured"?503:502,{code:editor.code,role:"editor"});const fan=await sendTelegram(fanMessageFor(state),"fan");if(!fan.ok && fan.code!=="telegram_not_configured")return send(res,502,{code:fan.code,role:"fan"});return send(res,200,{ok:true,sent:true,editorMessageId:editor.messageId,fanSent:fan.ok,fanMessageId:fan.messageId||null});}catch(e){console.error("telegram schedule error",e&&e.message);return send(res,502,{code:"telegram_schedule_failed"});}
+  try{
+    const data=await latestStates(); if(data.error)return send(res,503,{code:data.error});
+    const rows=Array.isArray(data.states)?data.states:[], inspected=await Promise.all(rows.map(async row=>({row,connection:await findByBook(row.session_id,row.book_id,"editor")})));
+    const connected=inspected.filter(x=>x.connection&&x.connection.chat_id), legacy=telegramConfig("editor").chatId;
+    const targets=connected.length?connected:(legacy&&rows[0]?[{row:rows[0],connection:null}]:[]);
+    if(!targets.length)return send(res,200,{ok:true,sent:false,reason:rows.length?"no_telegram_connections":"no_schedule"});
+    let sentCount=0, skipped=rows.length-targets.length, fanSent=0; const errors=[];
+    for(const target of targets){
+      const state=target.row.state, message=messageFor(state); if(!message){skipped++;continue;}
+      const chatId=target.connection&&target.connection.chat_id||"";
+      const editor=await sendTelegram(message,"editor",chatId); if(!editor.ok){errors.push({bookId:target.row.book_id,role:"editor",code:editor.code});continue;}
+      sentCount++;
+      const fan=await sendTelegram(fanMessageFor(state),"fan",chatId); if(fan.ok)fanSent++; else if(fan.code!=="telegram_not_configured")errors.push({bookId:target.row.book_id,role:"fan",code:fan.code});
+    }
+    if(!sentCount&&errors.length)return send(res,502,{code:errors[0].code,errors});
+    return send(res,200,{ok:true,sent:sentCount>0,booksSent:sentCount,skipped,fanSent,errors});
+  }catch(e){console.error("telegram schedule error",e&&e.message);return send(res,502,{code:"telegram_schedule_failed"});}
 };
