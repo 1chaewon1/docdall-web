@@ -16,7 +16,7 @@ const required = [
   ["편집자·팬 알림", "telegramFanMessage"],
   ["편집자·독자 공통 인격", "DOCDALL_PERSONAS"],
   ["텔레그램 일정 변경 반영", "DOCDALL_SCHEDULE.shift"],
-  ["출판 제작", "exportBookForPrint"],
+  ["출간 파일", "exportBookForPrint"],
   ["EPUB 내보내기", "exportBookAsEpub"],
   ["표지 제작", "cover-studio"],
   ["Amazon 판형", "amazon"],
