@@ -90,7 +90,7 @@ global.fetch = async (url, init) => {
 // ---------- 핸들러 호출 도구 ----------
 const H = {
   webhook: require("../api/telegram-webhook.js"), connect: require("../api/telegram-connect.js"),
-  telegram: require("../api/telegram.js"), schedule: require("../api/telegram-schedule.js"),
+  telegram: require("../api/telegram.js"), schedule: require("../api/telegram-schedule.js"), log: require("../api/log.js"),
 };
 async function call(handler, { method = "GET", url = "/", headers = {}, body } = {}) {
   const res = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(d) { this.body = d ? JSON.parse(d) : null; } };
@@ -265,6 +265,27 @@ async function check(name, fn) {
     await say(111, "그럼 지금은?"); assert.strictEqual(lastTo(111).text, "[FAN] 책A 답변");
     await hook({ update_id: 5003, message: { message_id: 4, chat: { id: 111 }, text: "/editor" } });
     await say(111, "다시 편집자죠?"); assert.strictEqual(lastTo(111).text, "[EDITOR] 책A 답변");
+  });
+  await check("이어쓰기: 작가 코드가 맞는 책만 돌려주고, 초대 코드·형식을 확인", async () => {
+    db.snapshots.push({ session_id: A, book_id: "resumeA", state: { id: "resumeA", title: "이어쓰기A", updatedAt: 100 }, updated_at: "2026-12-09T00:00:00Z" },
+                      { session_id: B, book_id: "resumeB", state: { id: "resumeB", title: "이어쓰기B", updatedAt: 200 }, updated_at: "2026-12-09T00:00:00Z" });
+    const restore = (sid, headers = INV) => call(H.log, { method: "POST", url: "/api/log", headers, body: { sid, kind: "restore" } });
+    let r = await restore(A); assert.strictEqual(r.status, 200);
+    const ids = x => x.body.books.map(b => b.bookId);
+    assert.ok(ids(r).includes("resumeA") && !ids(r).includes("resumeB")); assert.ok(r.body.books.every(b => b.state.title !== "이어쓰기B"));
+    r = await restore(B); assert.ok(ids(r).includes("resumeB") && !ids(r).includes("resumeA"));
+    assert.strictEqual((await restore(A, {})).status, 401);
+    assert.strictEqual((await restore("short")).status, 400);
+    r = await restore("sessZ_zzzzzzzzzzzzzzzz"); assert.strictEqual(r.status, 200); assert.deepStrictEqual(r.body.books, []);
+  });
+  await check("이어쓰기: 작가 코드 추측 시도는 시간당 횟수 제한", async () => {
+    const restore = sid => call(H.log, { method: "POST", url: "/api/log", headers: { "x-invite-code": "inv", "x-forwarded-for": "9.9.9.9" }, body: { sid, kind: "restore" } });
+    let last; for (let i = 0; i < 45; i++) last = await restore("sessG_" + String(i).padStart(10, "0") + "gggg");
+    assert.strictEqual(last.status, 429);
+  });
+  await check("화면: 작가 코드 복사·다른 기기 이어쓰기·시작 시 서버 저장본 확인이 들어 있음", async () => {
+    const html = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
+    for (const k of ["resumeWithCode", "mergeServerBooks", "pullServer", "fetchRestore", "작가 코드 복사", "다른 기기 코드로 이어쓰기", "const pulled = await pullServer(); if(!pulled.failed) syncSnapshot();"]) assert.ok(html.includes(k), k);
   });
   await check("웹 피드백과 텔레그램이 같은 인격 정의 사용", async () => {
     const P = require("../public/personas.js");

@@ -17,6 +17,7 @@ const required = [
   ["편집자·독자 공통 인격", "DOCDALL_PERSONAS"],
   ["텔레그램 일정 변경 반영", "DOCDALL_SCHEDULE.shift"],
   ["텔레그램 연결 시점 동의", "askTelegramConsent"],
+  ["작가 코드 이어쓰기", "resumeWithCode"],
   ["출판 제작", "exportBookForPrint"],
   ["EPUB 내보내기", "exportBookAsEpub"],
   ["표지 제작", "cover-studio"],

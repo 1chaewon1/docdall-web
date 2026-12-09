@@ -2,6 +2,7 @@
 //   { sid, kind: "consent" }                                   참여 동의(세션 만들기)
 //   { sid, kind: "event", bookId, type, data }                 짧은 사건 기록(오류 등)
 //   { sid, kind: "snapshot", bookId, state }                   책 한 권의 현재 전체 상태(대화·기획서 전문 포함)를 덮어쓴다
+//   { sid, kind: "restore" }                                   이어쓰기: 이 작가 코드로 저장된 책들을 돌려준다
 //   { sid, kind: "delete" }                                    이 참여자의 기록을 모두 지운다
 // Supabase 비밀 키(SUPABASE_SERVICE_KEY)는 이 서버 함수에서만 쓴다. 화면 코드에는 절대 두지 않는다.
 const { send, readBody, checkAccess, clientKey, makeLimiter } = require("../lib/guard");
@@ -9,8 +10,10 @@ const { send, readBody, checkAccess, clientKey, makeLimiter } = require("../lib/
 const BASE = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const KEY = process.env.SUPABASE_SERVICE_KEY || "";
 const overLimit = makeLimiter(Number(process.env.DOCDALL_LOG_RATE_PER_HOUR || 1500));
+const overRestoreLimit = makeLimiter(Number(process.env.DOCDALL_RESTORE_RATE_PER_HOUR || 40)); // 작가 코드 추측 대입을 막는 별도 제한
 const MAX_BODY = 1300000;     // 요청 전체(바이트). 한글은 한 글자가 3바이트라 상태 글자 수 한도보다 넉넉히 둔다
 const MAX_STATE = 400000;     // 책 상태 JSON 글자 수(저장한 원고 포함)
+const MAX_RESTORE = 3800000;  // 이어쓰기 응답 글자 수(Vercel 응답 한도 4.5MB 안쪽). 넘치면 오래된 책부터 뺀다
 const MAX_EVENT_DATA = 4000;  // 사건 기록 부가 정보 글자 수
 
 const SID_RE = /^[A-Za-z0-9_-]{16,64}$/;
@@ -65,6 +68,21 @@ module.exports = async function handler(req, res) {
       const r = await sb("POST", "snapshots?on_conflict=session_id,book_id", { session_id: b.sid, book_id: b.bookId, state: b.state, updated_at: new Date().toISOString() }, "resolution=merge-duplicates,return=minimal");
       if (r.status === 409) return send(res, 409, { code: "no_session" });
       return r.ok ? send(res, 200, { ok: true }) : send(res, 502, { code: "store_error" });
+    }
+
+    if (b.kind === "restore") {
+      // 이어쓰기: 작가 코드(sid)가 맞으면 서버에 저장된 책들을 돌려준다. 코드는 추측할 수 없는 임의의 긴 값이고, 초대 코드도 함께 확인한다.
+      if (overRestoreLimit(clientKey(req))) return send(res, 429, { code: "rate_limited" });
+      const r = await sb("GET", "snapshots?session_id=eq." + encodeURIComponent(b.sid) + "&select=book_id,state,updated_at&order=updated_at.desc&limit=30");
+      if (!r.ok) return send(res, 502, { code: "store_error" });
+      const rows = await r.json(), books = [];
+      let size = 0;
+      for (const row of rows) {
+        const len = JSON.stringify(row.state || {}).length;
+        if (size + len > MAX_RESTORE) break;
+        size += len; books.push({ bookId: row.book_id, state: row.state, updatedAt: row.updated_at });
+      }
+      return send(res, 200, { ok: true, books, truncated: books.length < rows.length });
     }
 
     if (b.kind === "delete") {

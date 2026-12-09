@@ -390,7 +390,7 @@ const serverSample = {
 };
 
 function saveLocal(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); return true; }catch(e){ return false; } }
-function save(){ saveLocal(); try{ syncSnapshot(); }catch(e){} }
+function save(){ if(S) S.updatedAt = Date.now(); saveLocal(); try{ syncSnapshot(); }catch(e){} }
 function makeId(prefix){ return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function normDays(v){ const n = Number(v); return Number.isFinite(n) && n >= 1 ? Math.min(365, Math.floor(n)) : null; }
 function normalizeSection(sec){
@@ -414,15 +414,18 @@ function normalizeToc(toc){
   out.candidates = Array.isArray(out.candidates) ? out.candidates.map(c => Object.assign({}, c, {chapters:Array.isArray(c.chapters) ? c.chapters.map(normalizeChapter).filter(x => x.title) : []})) : [];
   return out;
 }
+function hydrateBook(b){ // 저장본(이 브라우저 또는 서버)을 지금 책 모양으로 맞춘다
+  const f = freshBook(); const m = Object.assign(f, b); m.legacy = !b.flowV;
+  DIMS.forEach(d => m.dims[d.key] = Object.assign(f.dims[d.key], (b.dims||{})[d.key]||{}));
+  m.persona = Object.assign(freshBook().persona, b.persona||{}); m.toc = normalizeToc(b.toc); m.titles = Object.assign(freshBook().titles, b.titles||{}); m.structure = Object.assign(freshBook().structure, b.structure||{}); m.style = Object.assign(freshBook().style, b.style||{}); m.write = Object.assign(freshBook().write, b.write||{});
+  m.log = (m.log||[]).filter(x => x.who !== "sys"); return m;
+}
 function loadDB(){
   try{
     const r = localStorage.getItem(STORE_KEY); if(!r) return;
     const o = JSON.parse(r);
     if(o && Array.isArray(o.books) && o.books.length){
-      DB.books = o.books.map(b => { const f = freshBook(); const m = Object.assign(f, b); m.legacy = !b.flowV;
-        DIMS.forEach(d => m.dims[d.key] = Object.assign(f.dims[d.key], (b.dims||{})[d.key]||{}));
-        m.persona = Object.assign(freshBook().persona, b.persona||{}); m.toc = normalizeToc(b.toc); m.titles = Object.assign(freshBook().titles, b.titles||{}); m.structure = Object.assign(freshBook().structure, b.structure||{}); m.style = Object.assign(freshBook().style, b.style||{}); m.write = Object.assign(freshBook().write, b.write||{});
-        m.log = (m.log||[]).filter(x => x.who !== "sys"); return m; });
+      DB.books = o.books.map(hydrateBook);
       DB.active = o.active; DB.guideDone = !!o.guideDone; DB.authorName = o.guideDone ? (o.authorName || "") : "";
     }
   }catch(e){}
@@ -2511,6 +2514,64 @@ function syncSnapshot(){ // 저장할 때마다 부르지만, 1.5초 동안 변�
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => { if(S) pushSnapshot(S); }, 1500);
 }
+/* ================= 이어쓰기: 작가 코드(=이 브라우저의 임의 번호)로 어느 기기에서든 서버에 저장된 책을 불러온다 ================= */
+const CODE_RE = /^[A-Za-z0-9_-]{16,64}$/;
+async function fetchRestore(code){
+  let inv = ""; try{ inv = localStorage.getItem(INVITE_KEY) || ""; }catch(e){}
+  try{
+    const r = await fetch("/api/log", {method:"POST", headers:{"content-type":"application/json", "x-invite-code":inv}, body:JSON.stringify({sid:code, kind:"restore"})});
+    const o = await r.json().catch(() => ({}));
+    return {ok:r.ok, status:r.status, books:Array.isArray(o.books) ? o.books : [], truncated:!!o.truncated};
+  }catch(e){ return {ok:false, status:0, books:[], truncated:false}; }
+}
+function draftsFromServer(arr){ return (Array.isArray(arr) ? arr : []).map(d => ({chapter:d.chapter || "", sectionId:d.sectionId || "", sectionTitle:d.sectionTitle || "", body:d.body || "", savedBody:d.body || "", savedAt:d.savedAt || 0, review:d.review || undefined})); }
+function pristine(b){ return b.phase === "welcome" && !b.title && !(b.history || []).length && !b.wstep && !(b.drafts || []).length; }
+/* 서버 저장본을 이 기기의 책과 합친다. 없는 책은 가져오고, 같은 책은 서버 쪽이 확실히 더 최근이고 이 기기에 저장 안 한 글이 없을 때만 바꾼다(그 외에는 이 기기 것을 지킨다). */
+function mergeServerBooks(list){
+  const out = {added:0, updated:0, kept:0};
+  list.forEach(item => {
+    const st = item && item.state; if(!st || typeof st !== "object") return;
+    const id = String(st.id || item.bookId || ""); if(!id) return;
+    const incoming = hydrateBook(Object.assign({}, st, {id, drafts:draftsFromServer(st.drafts)}));
+    const i = DB.books.findIndex(b => b.id === id);
+    if(i < 0){ DB.books.push(incoming); out.added++; return; }
+    const cur = DB.books[i], dirty = (cur.drafts || []).some(d => d.body !== d.savedBody);
+    const a = Number(cur.updatedAt) || 0, b = Number(st.updatedAt) || 0;
+    if(a && b && b > a && !dirty){ DB.books[i] = incoming; out.updated++; } else out.kept++;
+  });
+  if(out.added) DB.books = DB.books.filter(b => !pristine(b) || !DB.books.some(x => x !== b && !pristine(x)));
+  DB.books.sort((x, y) => (Number(y.updatedAt) || Number(y.created) || 0) - (Number(x.updatedAt) || Number(x.created) || 0));
+  if(!DB.books.some(b => b.id === DB.active)) DB.active = DB.books[0] && DB.books[0].id;
+  useBook(DB.active);
+  return out;
+}
+async function pullServer(){ // 같은 작가 코드로 서버에 저장된 책을 불러와 합친다
+  const r = await fetchRestore(sid());
+  if(!r.ok) return Object.assign({failed:true}, r);
+  const out = mergeServerBooks(r.books);
+  if(out.added || out.updated){ saveLocal(); view = S.phase === "welcome" ? null : "intro"; renderAll(); }
+  return Object.assign({failed:false, truncated:r.truncated}, out);
+}
+async function resumeWithCode(){
+  const raw = window.prompt("다른 기기에서 복사한 작가 코드를 붙여 넣어 주세요."); if(raw == null) return;
+  const code = raw.trim();
+  if(!CODE_RE.test(code)){ alert("작가 코드 모양이 맞지 않아요. ‘내 기록’의 작가 코드를 그대로 복사해 붙여 넣어 주세요."); return; }
+  if(code === sid()){ const r = await pullServer(); alert(r.failed ? "불러오지 못했어요. 잠시 뒤 다시 시도해 주세요." : "이미 이 기기의 작가 코드예요. 서버 저장본을 다시 불러왔어요."); return; }
+  const r = await fetchRestore(code);
+  if(r.status === 401){ alert("초대 코드가 맞지 않아요. 다시 시도하면 코드를 다시 물어볼게요."); try{ localStorage.removeItem(INVITE_KEY); }catch(e){} return; }
+  if(r.status === 429){ alert("시도가 너무 많아요. 잠시 뒤 다시 해 주세요."); return; }
+  if(!r.ok){ alert("불러오지 못했어요. 잠시 뒤 다시 시도해 주세요."); return; }
+  if(!r.books.length){ alert("이 코드로 저장된 책이 없어요. 코드를 다시 확인해 주세요. (서버에는 처음 동의한 날부터 30일 동안만 보관돼요)"); return; }
+  if(!confirm("이 코드로 저장된 책 " + r.books.length + "권을 이 기기로 가져와요.\n이 기기의 책과 합치고, 같은 책은 더 최근 것으로 바뀌어요. 계속할까요?")) return;
+  clearTimeout(snapTimer);
+  await rawPost({kind:"delete"}); // 이 기기에서 방금 새로 받은 임시 번호의 서버 기록은 지운다
+  try{ localStorage.setItem(SID_KEY, code); }catch(e){ alert("이 브라우저에 저장하지 못했어요."); return; }
+  sessionOk = false;
+  const out = mergeServerBooks(r.books); saveLocal(); view = S.phase === "welcome" ? null : "intro"; renderAll(); setPane("chat");
+  for(const b of DB.books) await pushSnapshot(b); // 이 기기 책도 같은 작가 코드로 서버에 올린다
+  alert("이어쓰기 준비가 됐어요. 가져온 책 " + out.added + "권, 최신으로 바꾼 책 " + out.updated + "권, 이 기기 것을 유지한 책 " + out.kept + "권." + (r.truncated ? "\n(분량이 많아 일부 오래된 책은 가져오지 못했어요.)" : ""));
+}
+function copyCode(btn){ const c = sid(); (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => { btn.textContent = "복사했어요"; }, () => { window.prompt("아래 작가 코드를 복사해 두세요.", c); }); }
 function markPick(key){ if(!S) return; if(!S.stats) S.stats = {picked:[], edited:[]}; if(!S.stats.picked.includes(key)) S.stats.picked.push(key); }
 function markEdit(key){ if(!S) return; if(!S.stats) S.stats = {picked:[], edited:[]}; if(!S.stats.edited.includes(key)) S.stats.edited.push(key); }
 /* 작가가 기획서의 글 칸을 직접 고치면 ‘자기 말 수정’으로 센다. 대화 입력창(#answer)은 제외 */
@@ -2560,7 +2621,14 @@ renderNav = function(){ // ‘내 책’ 메뉴 맨 아래에 기록 안내와 �
   const nb = $("navbody"); if(!nb) return;
   const s = el("section", "nsec"); s.append(el("h3", "", "내 기록"));
   s.append(el("p", "note", consented() ? "이 시험에서는 대화와 기획서, 저장을 누른 원고가 서버에 저장돼요. 원하시면 언제든 지울 수 있어요." : "아직 동의하지 않아서 서버에는 아무것도 저장되지 않아요."));
-  if(consented()){ const b = el("button", "btn soft", "서버에 저장된 내 기록 삭제하기"); b.type = "button"; b.onclick = deleteMyRecords; s.append(b); }
+  if(consented()){
+    s.append(el("p", "note", "작가 코드: " + sid()), el("p", "note", "다른 기기에서 이어 쓰려면 이 코드를 그 기기의 ‘다른 기기 코드로 이어쓰기’에 입력하세요. 이 코드를 아는 사람은 내 책을 볼 수 있으니 다른 사람에게 알려 주지 마세요."));
+    const cp = el("button", "btn soft", "작가 코드 복사"); cp.type = "button"; cp.onclick = () => copyCode(cp);
+    const rs = el("button", "btn soft", "다른 기기 코드로 이어쓰기"); rs.type = "button"; rs.onclick = resumeWithCode;
+    const pl = el("button", "btn soft", "서버 저장본 다시 불러오기"); pl.type = "button"; pl.onclick = async () => { const r = await pullServer(); alert(r.failed ? "불러오지 못했어요. 잠시 뒤 다시 시도해 주세요." : "서버 저장본을 확인했어요. 새로 가져온 책 " + r.added + "권, 최신으로 바꾼 책 " + r.updated + "권."); };
+    s.append(cp, rs, pl);
+    const b = el("button", "btn soft", "서버에 저장된 내 기록 삭제하기"); b.type = "button"; b.onclick = deleteMyRecords; s.append(b);
+  }
   nb.append(s);
 };
 
@@ -2577,7 +2645,7 @@ renderNav = function(){ // ‘내 책’ 메뉴 맨 아래에 기록 안내와 �
     const lock = v => ["main", "card", "nav"].forEach(i => { const n = $(i); if(n) n.inert = v; });
     lock(true); await showConsent(); lock(false);
   }
-  if(consented()){ track("session_start", {ua: navigator.userAgent.slice(0, 120)}); syncSnapshot(); }
+  if(consented()){ track("session_start", {ua: navigator.userAgent.slice(0, 120)}); const pulled = await pullServer(); if(!pulled.failed) syncSnapshot(); }
 })();
 </script>
 
