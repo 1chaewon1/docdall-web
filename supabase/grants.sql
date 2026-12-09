@@ -5,4 +5,6 @@
 
 grant usage on schema public to service_role;
 grant select, insert, update, delete on public.sessions, public.events, public.snapshots to service_role;
+-- 텔레그램 표(schema.sql 4·4-1)를 만든 뒤에 실행
+grant select, insert, update, delete on public.telegram_connections, public.telegram_events to service_role;
 grant usage, select on all sequences in schema public to service_role;

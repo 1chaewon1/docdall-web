@@ -45,12 +45,30 @@ create table if not exists public.telegram_connections (
 create index if not exists telegram_connections_code_idx on public.telegram_connections (connection_code, status);
 create index if not exists telegram_connections_chat_idx on public.telegram_connections (chat_id, status);
 
+-- 4-1) 텔레그램 대화 기록과 일정 변경 요청. 웹 저장(snapshots 덮어쓰기)과 분리해 사라지지 않게 한다.
+--      kind: author(작가가 보낸 말) / editor / fan(AI 답) / schedule_shift(일정 미루기 요청)
+--      status: schedule_shift만 사용 — pending(확인 대기) / confirmed(작가 확인, 웹 반영 전) / applied(웹 반영됨) / cancelled
+create table if not exists public.telegram_events (
+  id         bigint generated always as identity primary key,
+  session_id text not null references public.sessions(session_id) on delete cascade,
+  book_id    text not null,
+  role       text not null check (role in ('editor', 'fan')),
+  chat_id    text not null,
+  kind       text not null check (kind in ('author', 'editor', 'fan', 'schedule_shift')),
+  text       text not null default '',
+  days       int,
+  status     text check (status in ('pending', 'confirmed', 'applied', 'cancelled')),
+  created_at timestamptz not null default now()
+);
+create index if not exists telegram_events_book_idx on public.telegram_events (session_id, book_id, created_at desc);
+
 -- 4) 보안: 화면(브라우저)에서는 어떤 표도 읽거나 쓸 수 없게 막는다. 서버 함수만 비밀 키로 접근한다.
 alter table public.sessions  enable row level security;
 alter table public.events    enable row level security;
 alter table public.snapshots enable row level security;
 alter table public.telegram_connections enable row level security;
-revoke all on public.sessions, public.events, public.snapshots, public.telegram_connections from anon, authenticated;
+alter table public.telegram_events enable row level security;
+revoke all on public.sessions, public.events, public.snapshots, public.telegram_connections, public.telegram_events from anon, authenticated;
 
 -- 5) 책별 진행 현황 (확정 시각·쓰기 시작 시각은 state 안에 들어 있다)
 create or replace view public.v_book_progress with (security_invoker = true) as
@@ -102,5 +120,5 @@ revoke all on public.v_book_progress, public.v_metric_summary, public.v_dropoff 
 -- 8) 서버 함수(service_role)가 기록 표를 읽고 쓸 수 있게 권한을 준다.
 --    새 프로젝트에서는 표를 만들어도 이 권한이 자동으로 붙지 않아, 빠뜨리면 저장이 403(42501)으로 거절된다.
 grant usage on schema public to service_role;
-grant select, insert, update, delete on public.sessions, public.events, public.snapshots, public.telegram_connections to service_role;
+grant select, insert, update, delete on public.sessions, public.events, public.snapshots, public.telegram_connections, public.telegram_events to service_role;
 grant usage, select on all sequences in schema public to service_role;

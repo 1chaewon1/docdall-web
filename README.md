@@ -24,13 +24,10 @@
 - `ANTHROPIC_API_KEY`: 기획서 대화·목차·피드백용 AI 연결
 - `DOCDALL_INVITE`: 배포 앱 초대코드 검사
 - `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`: 동의한 참여자의 기록 저장
-- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`: 기존 단일 봇 알림
-- `TELEGRAM_BOT_USERNAME`: 연결 버튼이 열 Telegram 봇 사용자 이름
-- `TELEGRAM_EDITOR_BOT_TOKEN`, `TELEGRAM_EDITOR_CHAT_ID`: 편집자 봇 알림
-- `TELEGRAM_FAN_BOT_TOKEN`, `TELEGRAM_FAN_CHAT_ID`: 팬 봇 응원 알림
-- `TELEGRAM_EDITOR_WEBHOOK_SECRET`, `TELEGRAM_FAN_WEBHOOK_SECRET`: 텔레그램 답장 수신 보호값
-- `DOCDALL_CRON_SECRET`: 예약 알림 호출 보호
-- `DOCDALL_SCHEDULE_SESSION_ID` 또는 `DOCDALL_SCHEDULE_BOOK_ID`: 예약 알림 대상
+- `TELEGRAM_BOT_TOKEN`: 모든 작가가 함께 쓰는 봇 하나의 토큰
+- `TELEGRAM_BOT_USERNAME`: 연결 버튼이 열 Telegram 봇 사용자 이름 (`mekhander_tt_hermes_bot`)
+- `TELEGRAM_WEBHOOK_SECRET`: 텔레그램이 보내는 요청인지 확인하는 비밀값 (배포본은 필수)
+- `CRON_SECRET`: 매일 알림 호출 보호. Vercel cron이 이 값을 자동으로 붙여 보낸다 (`DOCDALL_CRON_SECRET`도 인식)
 - `OPENAI_API_KEY`: AI 표지 이미지 생성
 - `DOCDALL_AI_TIMEOUT_MS`, `DOCDALL_EXTERNAL_TIMEOUT_MS`: AI·외부 서비스 대기 시간(밀리초)
 
@@ -43,12 +40,23 @@
 5. 일정 조정에서 전체 일정 이동과 원래 일정 유지가 모두 작동하는지 확인합니다.
 6. 모든 집필 단위를 완료 처리한 뒤 출판 제작 화면이 나타나는지 확인합니다.
 7. 일반 PDF, Amazon용 PDF, EPUB 선택과 내보내기를 확인합니다.
-8. 일정 탭에서 Telegram 연결 코드를 만들고 봇의 `/start 연결코드`와 연결 승인을 확인합니다.
+8. 일정 탭에서 Telegram 연결 코드를 만들고 봇의 `/start 연결코드`와 연결 승인을 확인합니다. (연구 참여에 동의한 작가만 연결할 수 있습니다.)
 9. 연결된 작가에게만 편집자 알림과 독자 페르소나 알림이 가는지 확인합니다.
+10. 텔레그램 계정 두 개로 각각 다른 책을 연결해, 서로의 알림·대화가 섞이지 않는지 확인합니다.
 
-텔레그램 답장 기능은 봇 하나의 웹훅 주소 `/api/telegram-webhook`만 등록해 사용합니다. 연결된 역할에 따라 기존 Docdall Claude 설정으로 편집자 또는 독자 페르소나가 답합니다. 같은 대화에 두 역할을 연결했다면 `/editor`, `/fan`으로 대화 역할을 전환할 수 있습니다. 편집자에게 “N일 미뤄줘”라고 말하면 “확인”을 받은 뒤 미완료 일정 전체를 이동합니다.
+### 텔레그램 동작 방식
 
-코드 수정 후에는 이 폴더에서 `npm run check`를 실행하면 화면과 서버 파일의 기본 문법·필수 기능 표시를 한 번에 확인할 수 있습니다.
+- 봇은 하나이고 웹훅 주소도 `/api/telegram-webhook` 하나입니다. 누구의 책인지는 텔레그램 대화방 번호(`chat_id`)로 `telegram_connections` 표를 찾아 정합니다.
+- 연결: 웹에서 코드 발급(15분) → 봇에 `/start 코드` → ‘연결 승인’ 버튼 → 같은 대화방에 편집자·독자 두 역할이 함께 연결됩니다.
+- 대화: 기본은 편집자. `/fan`은 책의 핵심 독자, `/editor`는 편집자로 전환합니다. 두 역할의 인격 정의는 `public/personas.js` 한 곳이며 웹 피드백과 같은 규칙을 씁니다. AI는 앱과 같은 Anthropic Claude(`DOCDALL_MODEL`)를 씁니다.
+- 일정: 편집자에게 “3일 미뤄 줘”라고 하면 “확인”을 받은 뒤에만 바뀝니다. 확인된 변경은 `telegram_events` 표에 저장되고, 작가가 웹을 열면 일정에 반영됩니다(웹이 서버 저장본을 덮어써도 사라지지 않습니다).
+- 기록: 텔레그램 대화는 `telegram_events`에 책별로 저장됩니다. 참여자가 기록 삭제를 누르면 연결·대화 기록도 함께 지워집니다.
+- 알림: 매일 한국 시간 오전 9시(`vercel.json`) 연결된 책마다 그 책의 대화방으로만 보냅니다.
+
+코드 수정 후에는 이 폴더에서 두 가지를 실행합니다.
+
+- `npm run check`: 화면과 서버 파일의 문법·필수 기능 표시 확인
+- `npm test`: 가짜 Supabase·텔레그램·Claude로 연결·승인·대화·역할 전환·일정 변경·알림·작가 간 격리를 자동 시험합니다. 실제 텔레그램 계정으로 하는 시험을 대신하지는 않습니다.
 
 ## 배포 앱에서 AI가 응답하지 않을 때
 
@@ -62,11 +70,14 @@
 
 이 저장소는 앱 파일이 저장소 최상위에 있으므로 Vercel 프로젝트의 Root Directory는 비워 두거나 저장소 루트(`/`)로 둡니다. 별도 Build Command는 필요하지 않습니다.
 
-환경변수에는 최소한 `ANTHROPIC_API_KEY`, `DOCDALL_INVITE`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`을 넣습니다. 연결 방식에서는 고정 `TELEGRAM_CHAT_ID` 없이 `telegram_connections`의 작가별 `chat_id`를 우선 사용합니다.
+환경변수에는 최소한 `ANTHROPIC_API_KEY`, `DOCDALL_INVITE`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, `CRON_SECRET`을 넣습니다. 받는 사람은 항상 `telegram_connections`의 작가별 `chat_id`로 정하며, 고정 대화방은 쓰지 않습니다.
 
-배포 후 하나의 웹훅 주소만 등록합니다.
+Supabase에는 `supabase/schema.sql` 전체를 실행해 `telegram_connections`와 `telegram_events` 표를 만듭니다(여러 번 실행해도 안전).
+
+배포 후 하나의 웹훅 주소만 등록합니다. 토큰과 비밀값은 터미널 환경변수로만 다루고 채팅·코드에 붙여 넣지 않습니다.
 
 - `https://배포주소/api/telegram-webhook`
+- 등록: Telegram Bot API `setWebhook`에 `url`과 `secret_token`(= `TELEGRAM_WEBHOOK_SECRET` 값)을 함께 보냅니다.
 
 텔레그램 봇에 웹훅을 등록한 뒤 `/api/health`에서 연결 설정 여부를 확인하고, 테스트 알림과 답장을 순서대로 시험합니다.
 

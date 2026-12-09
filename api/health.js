@@ -10,7 +10,10 @@ module.exports = function handler(req, res) {
     services: {
       ai: !!process.env.ANTHROPIC_API_KEY,
       supabase: !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY),
-      telegram: !!(process.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_EDITOR_BOT_TOKEN),
+      telegram: !!process.env.TELEGRAM_BOT_TOKEN,
+      telegramBotUsername: !!process.env.TELEGRAM_BOT_USERNAME,
+      telegramWebhookSecret: !!process.env.TELEGRAM_WEBHOOK_SECRET,
+      cronSecret: !!(process.env.CRON_SECRET || process.env.DOCDALL_CRON_SECRET),
       telegramConnections: !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY),
       coverImage: !!process.env.OPENAI_API_KEY,
     },

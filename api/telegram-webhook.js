@@ -1,159 +1,128 @@
-// POST /api/telegram-webhook
-// 하나의 봇 Webhook에서 연결된 역할을 찾아 기존 Claude 설정으로 답한다.
-const { send } = require("../lib/guard");
-const { telegramConfig, sendTelegram } = require("../lib/telegram");
+// POST /api/telegram-webhook — 봇 하나, Webhook 하나.
+// 받은 대화방(chat_id)의 연결 행으로 작가·책·역할을 정하고, 그 책의 정보만으로 답한다.
+// 인증을 통과한 요청에는 항상 200을 돌려준다(오류 응답을 주면 텔레그램이 같은 메시지를 다시 보내 중복 답변·비용이 생긴다).
+const { send, readBody, makeLimiter } = require("../lib/guard");
+const { sendTelegram, answerCallback } = require("../lib/telegram");
 const { askClaude } = require("../lib/claude");
-const { findByCode, connectCode, findByChatAny } = require("../lib/telegram-connections");
+const store = require("../lib/telegram-connections");
+const P = require("../public/personas.js");
+const SCHEDULE = require("../public/schedule.js");
 
-function roleOf(req) { return new URL(req.url, "http://localhost").searchParams.get("role") === "fan" ? "fan" : "editor"; }
-function secretFor(role) { return process.env.TELEGRAM_WEBHOOK_SECRET || process.env["TELEGRAM_" + role.toUpperCase() + "_WEBHOOK_SECRET"] || ""; }
-async function body(req) {
-  let raw = ""; for await (const chunk of req) { raw += chunk; if (raw.length > 20000) throw new Error("too_large"); }
-  return JSON.parse(raw || "{}");
+const overLimit = makeLimiter(Number(process.env.DOCDALL_TELEGRAM_CHAT_RATE_PER_HOUR || 60));
+const PENDING_TTL_MS = 60 * 60 * 1000;
+const ROLE_NAME = { editor: "편집자", fan: "독자" };
+const HELP = "Docdall에서 책을 열고 ‘텔레그램 연결하기’를 누르면 연결 코드가 나와요. 그 화면의 ‘텔레그램 봇 열기’를 누르거나 /start 연결코드 를 보내 주세요.";
+
+function secretOk(req) {
+  const expected = process.env.TELEGRAM_WEBHOOK_SECRET || "";
+  if (!expected) return !process.env.VERCEL; // 배포본은 비밀값 없이는 받지 않는다
+  return req.headers["x-telegram-bot-api-secret-token"] === expected;
 }
-function supabaseConfig(connection) {
-  return { base:(process.env.SUPABASE_URL||"").replace(/\/+$/,""), key:process.env.SUPABASE_SERVICE_KEY||"", book:String((connection&&connection.book_id)||process.env.DOCDALL_SCHEDULE_BOOK_ID||"").trim(), session:String((connection&&connection.session_id)||process.env.DOCDALL_SCHEDULE_SESSION_ID||"").trim() };
+function requestedDelay(text) {
+  const m = String(text).match(/(\d+)\s*일\s*(?:정도\s*)?(?:만\s*)?(?:미뤄|늦춰|연기|밀어)/);
+  return m ? Math.max(1, Math.min(30, Number(m[1]))) : 0;
 }
-async function latestState(connection) {
-  const {base,key,book,session}=supabaseConfig(connection);
-  if(!base||!key) return null;
-  const filters=[]; if(book)filters.push("book_id=eq."+encodeURIComponent(book)); if(session)filters.push("session_id=eq."+encodeURIComponent(session));
-  const headers={apikey:key,accept:"application/json"}; if(key.startsWith("eyJ"))headers.authorization="Bearer "+key;
-  const r=await fetch(base+"/rest/v1/snapshots?select=state&order=updated_at.desc&limit=1"+(filters.length?"&"+filters.join("&"):""),{headers,signal:AbortSignal.timeout(Number(process.env.DOCDALL_EXTERNAL_TIMEOUT_MS||30000))});
-  if(!r.ok)return null; const rows=await r.json().catch(()=>[]); return rows[0]&&rows[0].state||null;
-}
-async function saveState(state, connection) {
-  const {base,key,book,session}=supabaseConfig(connection);
-  if(!base||!key||!book||!session)return false;
-  const headers={apikey:key,"content-type":"application/json",prefer:"resolution=merge-duplicates,return=minimal"}; if(key.startsWith("eyJ"))headers.authorization="Bearer "+key;
-  const r=await fetch(base+"/rest/v1/snapshots?on_conflict=session_id,book_id",{method:"POST",headers,signal:AbortSignal.timeout(Number(process.env.DOCDALL_EXTERNAL_TIMEOUT_MS||30000)),body:JSON.stringify({session_id:session,book_id:book,state,updated_at:new Date().toISOString()})});
-  return r.ok;
-}
-function addDays(value, days) {
-  const d=new Date(String(value)+"T00:00:00Z"); if(Number.isNaN(d.getTime()))return value;
-  d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10);
-}
-function shiftSchedule(state, days) {
-  const chapters=state.toc&&Array.isArray(state.toc.chapters)?state.toc.chapters:[];
-  chapters.forEach(ch=>{
-    const units=Array.isArray(ch.sections)&&ch.sections.some(s=>s&&typeof s==="object")?ch.sections:[ch];
-    units.forEach(unit=>{if(unit&&unit.status!=="done"){if(unit.startDate)unit.startDate=addDays(unit.startDate,days);if(unit.dueDate)unit.dueDate=addDays(unit.dueDate,days);unit.late=false;unit.delayDays=0;}});
-  });
-  if(state.toc&&state.toc.scheduleStartDate)state.toc.scheduleStartDate=addDays(state.toc.scheduleStartDate,days);
+// 작가가 확인했지만 웹에 아직 반영되지 않은 일정 변경을 더해서 본다
+async function viewState(conn) {
+  const state = await store.bookState(conn.session_id, conn.book_id);
+  if (!state) return null;
+  const confirmed = await store.shifts(conn.session_id, conn.book_id, "confirmed");
+  confirmed.forEach(x => SCHEDULE.shift(state, x.days));
   return state;
 }
-function requestedDelay(text) { const m=String(text).match(/(\d+)\s*일\s*(?:정도\s*)?(?:미뤄|늦춰|연기|밀어)/); return m?Math.max(1,Math.min(30,Number(m[1]))):0; }
-function scheduleText(state) {
-  const chapters=state&&state.toc&&Array.isArray(state.toc.chapters)?state.toc.chapters:[];
-  const lines=["📅 현재 집필 일정", "책: "+(state&&state.title||"내 책")];
-  chapters.forEach((chapter,index)=>{
-    const sections=Array.isArray(chapter.sections)&&chapter.sections.some(s=>s&&typeof s==="object")?chapter.sections:[chapter];
-    sections.forEach((unit,unitIndex)=>{
-      const title=sections.length>1?chapter.title+" > "+(unit.title||"소제목"):unit.title||chapter.title;
-      lines.push((index+1)+"."+unitIndex+" "+title+" · "+(unit.status==="done"?"완료":unit.dueDate||"날짜 미정"));
-    });
+async function latestPending(conn) {
+  const list = await store.shifts(conn.session_id, conn.book_id, "pending");
+  const last = list[list.length - 1];
+  return last && Date.now() - Date.parse(last.created_at) <= PENDING_TTL_MS ? last : null;
+}
+
+async function onStart(chatId, code) {
+  if (!code) return sendTelegram(chatId, "안녕하세요, Docdall 봇이에요. " + HELP);
+  const found = await store.findPendingByCode(code);
+  if (!found.row) return sendTelegram(chatId, found.reason === "expired" ? "연결 코드가 만료됐어요(15분). Docdall에서 ‘텔레그램 연결하기’를 다시 눌러 새 코드를 받아 주세요." : "연결 코드를 찾지 못했어요. Docdall 화면에 나온 코드를 다시 확인해 주세요.");
+  return sendTelegram(chatId, "Docdall 연결 요청을 확인했어요. 이 대화방에서 이 책의 집필 알림을 받고, 편집자·독자와 대화할까요?", {
+    reply_markup: { inline_keyboard: [[{ text: "연결 승인", callback_data: "docdall:approve:" + found.row.connection_code }]] },
   });
-  return lines.slice(0,16).join("\n");
 }
-function context(state) {
-  if(!state)return "현재 저장된 책 정보가 없습니다.";
-  const chapters=state.toc&&Array.isArray(state.toc.chapters)?state.toc.chapters.map(c=>({title:c.title,sections:(c.sections||[]).map(s=>({title:typeof s==="string"?s:s.title,status:s.status,dueDate:s.dueDate}))})): [];
-  return JSON.stringify({title:state.title||"내 책",persona:state.persona&&state.persona.chosen||null,chapters}).slice(0,9000);
+
+async function onApprove(chatId, callbackId, code) {
+  const result = await store.approve(code, chatId);
+  await answerCallback(callbackId, result.ok ? "연결됐어요" : result.code === "connection_code_expired" ? "연결 코드가 만료됐어요" : "이미 처리됐거나 잘못된 코드예요");
+  if (!result.ok) return sendTelegram(chatId, result.code === "connection_code_expired" ? "연결 코드가 만료됐어요. Docdall에서 새 코드를 받아 주세요." : "이 연결 요청은 이미 처리됐거나 잘못된 코드예요.");
+  return sendTelegram(chatId, "연결이 완료됐어요. 지금은 편집자와 대화 중이에요.\n· /fan 을 보내면 이 책의 핵심 독자와 대화해요.\n· /editor 로 다시 편집자에게 돌아와요.\n· “일정 보여줘”, “3일 미뤄 줘”처럼 말하면 집필 일정을 확인·조정할 수 있어요.");
 }
-function threadText(state, role, chatId) {
-  const key = role + ":" + chatId, rows = state && state.telegramThreads && Array.isArray(state.telegramThreads[key]) ? state.telegramThreads[key] : [];
-  return rows.slice(-8).map(x => (x.from === "author" ? "작가" : role === "fan" ? "독자 페르소나" : "편집자") + ": " + x.text).join("\n");
+
+async function onSwitch(chatId, ctx, role) {
+  const target = ctx.byRole[role];
+  if (!target) return sendTelegram(chatId, `아직 이 책에는 ${ROLE_NAME[role]} 연결이 없어요. Docdall에서 ‘텔레그램 다시 연결하기’를 눌러 주세요.`);
+  await store.touch(target);
+  return sendTelegram(chatId, role === "fan" ? "이 책의 핵심 독자와 대화로 전환했어요." : "편집자와 대화로 전환했어요.");
 }
-function rememberThread(state, role, chatId, authorText, replyText) {
-  if(!state) return;
-  if(!state.telegramThreads || typeof state.telegramThreads !== "object") state.telegramThreads = {};
-  const key=role+":"+chatId, rows=Array.isArray(state.telegramThreads[key])?state.telegramThreads[key]:[];
-  rows.push({from:"author",text:String(authorText).slice(0,1000),at:new Date().toISOString()},{from:role,text:String(replyText).slice(0,1400),at:new Date().toISOString()});
-  state.telegramThreads[key]=rows.slice(-12);
+
+async function onMessage(chatId, text, ctx) {
+  const conn = ctx.active, role = conn.role === "fan" ? "fan" : "editor";
+  if (overLimit("chat:" + chatId)) return sendTelegram(chatId, "메시지가 너무 많아요. 잠시 뒤 다시 보내 주세요.");
+  const state = await viewState(conn);
+
+  if (role === "editor") {
+    const delay = requestedDelay(text), pending = await latestPending(conn);
+    if (delay) {
+      if (pending) await store.setShiftStatus(conn.session_id, conn.book_id, [pending.id], "pending", "cancelled");
+      const saved = await store.addEvent(conn, { kind: "schedule_shift", text, days: delay, status: "pending" });
+      if (!saved) return sendTelegram(chatId, "일정 변경 요청을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      return sendTelegram(chatId, `끝나지 않은 집필 일정 전체를 ${delay}일 미룰까요?\n맞으면 “확인”, 아니면 “취소”라고 답해 주세요.`);
+    }
+    if (pending && /^(확인|응|네|그래|진행)[.!]?$/.test(text)) {
+      const n = await store.setShiftStatus(conn.session_id, conn.book_id, [pending.id], "pending", "confirmed");
+      return sendTelegram(chatId, n ? `확인했어요. 끝나지 않은 일정을 ${pending.days}일 미뤘어요. 다음에 Docdall을 열면 일정 화면에도 반영돼요.` : "이미 처리된 요청이에요.");
+    }
+    if (pending && /^(취소|아니|아니요|그만)[.!]?$/.test(text)) {
+      await store.setShiftStatus(conn.session_id, conn.book_id, [pending.id], "pending", "cancelled");
+      return sendTelegram(chatId, "알겠어요. 기존 일정을 유지할게요.");
+    }
+    if (/(일정|스케줄|마감)/.test(text) && /(보여|알려|확인|어때|뭐)/.test(text)) return sendTelegram(chatId, SCHEDULE.text(state));
+  }
+
+  const plan = state ? P.planLines(state).join("\n") : "";
+  const schedule = state && role === "editor" ? SCHEDULE.text(state, 12) : "";
+  const past = await store.history(conn, 8);
+  const historyText = past.map(x => (x.kind === "author" ? "작가" : ROLE_NAME[x.kind] || x.kind) + ": " + x.text).join("\n");
+  const result = await askClaude(P.chatPrompt(role, plan, schedule, historyText, text.slice(0, 2000)), "fast");
+  if (!result.ok) return sendTelegram(chatId, "지금은 답을 만들지 못했어요. 잠시 뒤 다시 보내 주세요.");
+  const sent = await sendTelegram(chatId, result.text);
+  await store.addEvent(conn, { kind: "author", text: text.slice(0, 2000) });
+  await store.addEvent(conn, { kind: role, text: result.text.slice(0, 2000) });
+  return sent;
 }
-async function answerCallback(token, id, text) {
-  if (!token || !id) return;
-  await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({ callback_query_id:id, text }) }).catch(() => {});
-}
-module.exports = async function handler(req,res) {
-  if(req.method!=="POST")return send(res,405,{code:"method_not_allowed"});
-  let role=roleOf(req), expected=secretFor(role), given=req.headers["x-telegram-bot-api-secret-token"]||"";
-  if((process.env.VERCEL&&!expected)|| (expected&&given!==expected))return send(res,401,{code:"webhook_unauthorized"});
+
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") return send(res, 405, { code: "method_not_allowed" });
+  if (!secretOk(req)) return send(res, 401, { code: "webhook_unauthorized" });
+  let update;
+  try { update = await readBody(req, 20000); } catch (e) { return send(res, 200, { ok: true, ignored: "bad_body" }); }
   try {
-    const update=await body(req), msg=update.message, callback=update.callback_query;
-    const cfg=telegramConfig(role);
-    const chatId=String((msg&&msg.chat&&msg.chat.id)||(callback&&callback.message&&callback.message.chat&&callback.message.chat.id)||"");
-    const callbackData=callback&&callback.data||"";
-    const text=msg&&typeof msg.text==="string"?msg.text.trim():"";
-    const startCode=text.match(/^\/start(?:\s+)([A-Za-z0-9]+)$/i);
-    if(startCode){
-      const pending=await findByCode(startCode[1]);
-      if(!pending)return send(res,200,{ok:true,ignored:true});
-      role = pending.role === "fan" ? "fan" : "editor";
-      const sent=await sendTelegram("Docdall 연결 요청을 확인했어요. 이 책의 알림을 이 대화방으로 연결할까요?",role,chatId,{reply_markup:{inline_keyboard:[[{text:"연결 승인",callback_data:"docdall:approve:"+pending.connection_code}]]}});
-      return sent.ok?send(res,200,{ok:true,pending:true}):send(res,502,{code:sent.code});
-    }
-    const approve=callbackData.match(/^docdall:approve:([A-Za-z0-9]+)$/i);
-    if(approve){
-      const result=await connectCode(approve[1],chatId);
-      role = result.connection && result.connection.role === "fan" ? "fan" : "editor";
-      await answerCallback(telegramConfig(role).token,callback.id,result.ok?"연결됐어요":"연결 코드가 만료됐어요");
-      if(result.ok) await sendTelegram("연결이 완료됐어요. 이제 Docdall에서 이 책의 알림을 받을 수 있어요.",role,chatId);
-      return send(res,200,{ok:true,connected:result.ok});
-    }
-    if(!msg||!text)return send(res,200,{ok:true,ignored:true});
-    const connections=await findByChatAny(chatId);
-    let connection=connections.find(row=>row.role===role) || connections[0] || null;
-    if(connection && connection.role) role=connection.role === "fan" ? "fan" : "editor";
-    if(!connection && (!cfg.chatId||chatId!==String(cfg.chatId)))return send(res,200,{ok:true,ignored:true});
-    let state=await latestState(connection||undefined);
-    const requestedRole = text.match(/^\/(editor|fan)(?:\s|$)/i);
-    if(requestedRole){
-      const nextRole=requestedRole[1].toLowerCase();
-      const nextConnection=connections.find(row=>row.role===nextRole);
-      if(!nextConnection)return sendTelegram("아직 이 대화에는 Docdall "+(nextRole==="fan"?"독자":"편집자")+" 연결이 없어요.",role,chatId).then(sent=>send(res,sent.ok?200:502,{ok:sent.ok,role:nextRole,code:sent.ok?undefined:sent.code}));
-      connection=nextConnection; role=nextRole; state=await latestState(connection);
-      if(state){ state.telegramActiveRole=role; await saveState(state,connection); }
-      const switched=await sendTelegram(role==="fan"?"독자 페르소나 대화로 전환했어요.":"편집자 대화로 전환했어요.",role,chatId);
-      return switched.ok?send(res,200,{ok:true,role}):send(res,502,{code:switched.code});
-    }
-    if(state && (state.telegramActiveRole==="fan"||state.telegramActiveRole==="editor")){
-      const active=connections.find(row=>row.role===state.telegramActiveRole);
-      if(active){ connection=active; role=state.telegramActiveRole; state=await latestState(connection); }
-    }
-    if(role==="editor"&&state){
-      const delay=requestedDelay(text), pending=state.telegramPending&&state.telegramPending.chatId===chatId?state.telegramPending:null;
-      if(delay){
-        state.telegramPending={role,chatId,days:delay,createdAt:new Date().toISOString()};
-        if(!await saveState(state, connection))return send(res,503,{code:"schedule_store_not_configured"});
-        const sent=await sendTelegram("현재 미완료 집필 일정 전체를 "+delay+"일 미룰까요?\n맞으면 “확인”, 아니면 “취소”라고 답해 주세요.","editor",chatId);
-        return sent.ok?send(res,200,{ok:true,pending:true,messageId:sent.messageId}):send(res,502,{code:sent.code});
-      }
-      if(pending&&/^(확인|응|네|그래|진행)$/i.test(text)){
-        shiftSchedule(state,Number(pending.days)||0); delete state.telegramPending;
-        if(!await saveState(state, connection))return send(res,503,{code:"schedule_store_not_configured"});
-        const sent=await sendTelegram("확인했어요. 미완료 집필 일정을 "+pending.days+"일 미뤘습니다. 새 일정으로 다시 시작해 보세요.","editor",chatId);
-        return sent.ok?send(res,200,{ok:true,applied:true,messageId:sent.messageId}):send(res,502,{code:sent.code});
-      }
-      if(pending&&/^(취소|아니|그만)$/i.test(text)){
-        delete state.telegramPending; await saveState(state, connection);
-        const sent=await sendTelegram("알겠어요. 기존 일정을 유지할게요.","editor",chatId);
-        return sent.ok?send(res,200,{ok:true,cancelled:true,messageId:sent.messageId}):send(res,502,{code:sent.code});
-      }
-      if(/(일정|스케줄|마감)/.test(text)&&/(보여|알려|확인|어때)/.test(text)){
-        const sent=await sendTelegram(scheduleText(state),"editor",chatId);
-        return sent.ok?send(res,200,{ok:true,schedule:true,messageId:sent.messageId}):send(res,502,{code:sent.code});
-      }
-    }
-    const prompt=role==="fan"
-      ? "너는 Docdall 책의 독자 페르소나다. 따뜻하고 짧게 답한다. 일정 변경을 직접 실행하지 말고, 필요하면 작가에게 확인이 필요하다고 말한다."
-      : "너는 Docdall의 출판 편집자다. 작가의 질문에 짧고 구체적으로 답한다. 일정 변경은 바로 적용하지 말고 변경안을 확인받아야 한다고 말한다.";
-    const history=threadText(state,role,chatId);
-    const result=await askClaude(prompt+"\n\n[현재 책 정보]\n"+context(state)+(history?"\n\n[이 Telegram 대화의 최근 맥락]\n"+history:"")+"\n\n[텔레그램에서 작가가 보낸 말]\n"+text+"\n\n한국어 3문장 이내로 답해라.", "fast");
-    if(!result.ok)return send(res,502,{code:result.code});
-    const sent=await sendTelegram(result.text,role,chatId);
-    if(!sent.ok)return send(res,502,{code:sent.code});
-    rememberThread(state,role,chatId,text,result.text); if(connection) await saveState(state,connection);
-    return send(res,200,{ok:true,replied:true,messageId:sent.messageId});
-  } catch(e) { console.error("telegram webhook error",e&&e.message); return send(res,400,{code:"bad_request"}); }
+    const msg = update.message, callback = update.callback_query;
+    const chatId = String((msg && msg.chat && msg.chat.id) || (callback && callback.message && callback.message.chat && callback.message.chat.id) || "");
+    if (!chatId) return send(res, 200, { ok: true, ignored: "no_chat" });
+    if (!store.valid()) { await sendTelegram(chatId, "Docdall 서버 설정이 아직 끝나지 않았어요."); return send(res, 200, { ok: true, ignored: "store_not_configured" }); }
+
+    const approve = callback && typeof callback.data === "string" && callback.data.match(/^docdall:approve:([A-Fa-f0-9]{8})$/);
+    if (approve) { await onApprove(chatId, callback.id, approve[1]); return send(res, 200, { ok: true, handled: "approve" }); }
+    if (callback) { await answerCallback(callback.id, ""); return send(res, 200, { ok: true, ignored: "callback" }); }
+
+    const text = msg && typeof msg.text === "string" ? msg.text.trim() : "";
+    if (!text) return send(res, 200, { ok: true, ignored: "no_text" });
+    const start = text.match(/^\/start(?:@\w+)?(?:\s+(\S+))?$/i);
+    if (start) { await onStart(chatId, start[1] || ""); return send(res, 200, { ok: true, handled: "start" }); }
+
+    const ctx = await store.activeForChat(chatId);
+    if (!ctx) { await sendTelegram(chatId, "아직 이 대화방은 Docdall 책과 연결되지 않았어요. " + HELP); return send(res, 200, { ok: true, handled: "not_connected" }); }
+    const sw = text.match(/^\/(editor|fan)(?:@\w+)?$/i);
+    if (sw) { await onSwitch(chatId, ctx, sw[1].toLowerCase()); return send(res, 200, { ok: true, handled: "switch" }); }
+    await onMessage(chatId, text, ctx);
+    return send(res, 200, { ok: true, handled: "message" });
+  } catch (e) {
+    console.error("telegram webhook error", e && e.message);
+    return send(res, 200, { ok: true, error: "handled" });
+  }
 };
