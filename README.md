@@ -46,7 +46,7 @@
 8. 일정 탭에서 Telegram 연결 코드를 만들고 봇의 `/start 연결코드`와 연결 승인을 확인합니다.
 9. 연결된 작가에게만 편집자 알림과 독자 페르소나 알림이 가는지 확인합니다.
 
-텔레그램 답장 기능은 편집자·팬 봇의 웹훅 주소를 각각 `/api/telegram-webhook?role=editor`, `/api/telegram-webhook?role=fan`으로 등록한 뒤 사용합니다. 일반 답장은 현재 책 정보를 Claude에 전달해 역할에 맞게 답합니다. 편집자에게 “N일 미뤄줘”라고 말하면 “확인”을 받은 뒤 미완료 일정 전체를 이동합니다.
+텔레그램 답장 기능은 봇 하나의 웹훅 주소 `/api/telegram-webhook`만 등록해 사용합니다. 연결된 역할에 따라 기존 Docdall Claude 설정으로 편집자 또는 독자 페르소나가 답합니다. 같은 대화에 두 역할을 연결했다면 `/editor`, `/fan`으로 대화 역할을 전환할 수 있습니다. 편집자에게 “N일 미뤄줘”라고 말하면 “확인”을 받은 뒤 미완료 일정 전체를 이동합니다.
 
 코드 수정 후에는 이 폴더에서 `npm run check`를 실행하면 화면과 서버 파일의 기본 문법·필수 기능 표시를 한 번에 확인할 수 있습니다.
 
@@ -64,10 +64,9 @@
 
 환경변수에는 최소한 `ANTHROPIC_API_KEY`, `DOCDALL_INVITE`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`을 넣습니다. 연결 방식에서는 고정 `TELEGRAM_CHAT_ID` 없이 `telegram_connections`의 작가별 `chat_id`를 우선 사용합니다.
 
-배포 후 웹훅 주소는 다음과 같습니다.
+배포 후 하나의 웹훅 주소만 등록합니다.
 
-- 편집자: `https://배포주소/api/telegram-webhook?role=editor`
-- 팬: `https://배포주소/api/telegram-webhook?role=fan`
+- `https://배포주소/api/telegram-webhook`
 
 텔레그램 봇에 웹훅을 등록한 뒤 `/api/health`에서 연결 설정 여부를 확인하고, 테스트 알림과 답장을 순서대로 시험합니다.
 

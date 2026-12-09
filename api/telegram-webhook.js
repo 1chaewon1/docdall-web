@@ -1,12 +1,12 @@
-// POST /api/telegram-webhook?role=editor|fan
-// 텔레그램 답장을 같은 Claude 설정으로 답한다. 일정 변경은 아직 자동 적용하지 않는다.
+// POST /api/telegram-webhook
+// 하나의 봇 Webhook에서 연결된 역할을 찾아 기존 Claude 설정으로 답한다.
 const { send } = require("../lib/guard");
 const { telegramConfig, sendTelegram } = require("../lib/telegram");
 const { askClaude } = require("../lib/claude");
-const { findByCode, connectCode, findByChat } = require("../lib/telegram-connections");
+const { findByCode, connectCode, findByChatAny } = require("../lib/telegram-connections");
 
 function roleOf(req) { return new URL(req.url, "http://localhost").searchParams.get("role") === "fan" ? "fan" : "editor"; }
-function secretFor(role) { return process.env["TELEGRAM_" + role.toUpperCase() + "_WEBHOOK_SECRET"] || ""; }
+function secretFor(role) { return process.env.TELEGRAM_WEBHOOK_SECRET || process.env["TELEGRAM_" + role.toUpperCase() + "_WEBHOOK_SECRET"] || ""; }
 async function body(req) {
   let raw = ""; for await (const chunk of req) { raw += chunk; if (raw.length > 20000) throw new Error("too_large"); }
   return JSON.parse(raw || "{}");
@@ -77,7 +77,7 @@ async function answerCallback(token, id, text) {
 }
 module.exports = async function handler(req,res) {
   if(req.method!=="POST")return send(res,405,{code:"method_not_allowed"});
-  const role=roleOf(req), expected=secretFor(role), given=req.headers["x-telegram-bot-api-secret-token"]||"";
+  let role=roleOf(req), expected=secretFor(role), given=req.headers["x-telegram-bot-api-secret-token"]||"";
   if((process.env.VERCEL&&!expected)|| (expected&&given!==expected))return send(res,401,{code:"webhook_unauthorized"});
   try {
     const update=await body(req), msg=update.message, callback=update.callback_query;
@@ -89,20 +89,38 @@ module.exports = async function handler(req,res) {
     if(startCode){
       const pending=await findByCode(startCode[1]);
       if(!pending)return send(res,200,{ok:true,ignored:true});
+      role = pending.role === "fan" ? "fan" : "editor";
       const sent=await sendTelegram("Docdall 연결 요청을 확인했어요. 이 책의 알림을 이 대화방으로 연결할까요?",role,chatId,{reply_markup:{inline_keyboard:[[{text:"연결 승인",callback_data:"docdall:approve:"+pending.connection_code}]]}});
       return sent.ok?send(res,200,{ok:true,pending:true}):send(res,502,{code:sent.code});
     }
     const approve=callbackData.match(/^docdall:approve:([A-Za-z0-9]+)$/i);
     if(approve){
       const result=await connectCode(approve[1],chatId);
-      await answerCallback(cfg.token,callback.id,result.ok?"연결됐어요":"연결 코드가 만료됐어요");
+      role = result.connection && result.connection.role === "fan" ? "fan" : "editor";
+      await answerCallback(telegramConfig(role).token,callback.id,result.ok?"연결됐어요":"연결 코드가 만료됐어요");
       if(result.ok) await sendTelegram("연결이 완료됐어요. 이제 Docdall에서 이 책의 알림을 받을 수 있어요.",role,chatId);
       return send(res,200,{ok:true,connected:result.ok});
     }
     if(!msg||!text)return send(res,200,{ok:true,ignored:true});
-    const connection=await findByChat(chatId,role);
+    const connections=await findByChatAny(chatId);
+    let connection=connections.find(row=>row.role===role) || connections[0] || null;
+    if(connection && connection.role) role=connection.role === "fan" ? "fan" : "editor";
     if(!connection && (!cfg.chatId||chatId!==String(cfg.chatId)))return send(res,200,{ok:true,ignored:true});
-    const state=await latestState(connection||undefined);
+    let state=await latestState(connection||undefined);
+    const requestedRole = text.match(/^\/(editor|fan)(?:\s|$)/i);
+    if(requestedRole){
+      const nextRole=requestedRole[1].toLowerCase();
+      const nextConnection=connections.find(row=>row.role===nextRole);
+      if(!nextConnection)return sendTelegram("아직 이 대화에는 Docdall "+(nextRole==="fan"?"독자":"편집자")+" 연결이 없어요.",role,chatId).then(sent=>send(res,sent.ok?200:502,{ok:sent.ok,role:nextRole,code:sent.ok?undefined:sent.code}));
+      connection=nextConnection; role=nextRole; state=await latestState(connection);
+      if(state){ state.telegramActiveRole=role; await saveState(state,connection); }
+      const switched=await sendTelegram(role==="fan"?"독자 페르소나 대화로 전환했어요.":"편집자 대화로 전환했어요.",role,chatId);
+      return switched.ok?send(res,200,{ok:true,role}):send(res,502,{code:switched.code});
+    }
+    if(state && (state.telegramActiveRole==="fan"||state.telegramActiveRole==="editor")){
+      const active=connections.find(row=>row.role===state.telegramActiveRole);
+      if(active){ connection=active; role=state.telegramActiveRole; state=await latestState(connection); }
+    }
     if(role==="editor"&&state){
       const delay=requestedDelay(text), pending=state.telegramPending&&state.telegramPending.chatId===chatId?state.telegramPending:null;
       if(delay){
