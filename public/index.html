@@ -288,6 +288,7 @@ body[data-open="card"] #card,body[data-open="nav"] #nav{transform:none}
 <div id="scrim" hidden></div>
 <script src="/personas.js"></script>
 <script src="/schedule.js"></script>
+<script src="/telegram-consent.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -1580,6 +1581,18 @@ function telegramFanMessage(){
   const p=S.persona&&S.persona.chosen, name=p&&p.name||"독자";
   return ["💬 Docdall 독자 응원","책: "+(S.title || bookTitle(S)),name+"님이 기다리고 있어요.",p&&p.wants||"다음 이야기가 궁금해요."].join("\n");
 }
+function askTelegramConsent(){
+  const C=DOCDALL_TELEGRAM_CONSENT;
+  return new Promise(resolve=>{
+    const wrap=el("div","consent"), box=el("div","consent-box"); wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-modal","true");
+    const list=el("ul"); C.POINTS.forEach(t=>list.append(el("li","",t)));
+    const row=el("div","row"), ok=el("button","btn",C.AGREE), no=el("button","btn soft",C.CANCEL); ok.type="button"; no.type="button";
+    const done=v=>{ wrap.remove(); resolve(v); };
+    ok.onclick=()=>done(true); no.onclick=()=>done(false);
+    wrap.addEventListener("keydown",e=>{ if(e.key==="Escape") done(false); });
+    row.append(ok,no); box.append(el("h2","",C.TITLE),list,row); wrap.append(box); document.body.append(wrap); ok.focus();
+  });
+}
 function telegramCard(){
   const box=el("div","telegram-box"); box.append(el("b","jua","텔레그램"),el("p","","전화번호 없이 이 책과 작가님의 텔레그램 대화방을 연결해요. 연결하면 매일 아침 집필 알림을 받고, 텔레그램에서 편집자·독자와 대화할 수 있어요."));
   const status=el("p","telegram-status");
@@ -1624,9 +1637,11 @@ function telegramCard(){
   }
   connect.onclick=async()=>{
     if(!consented()){ status.textContent="텔레그램 연결은 연구 참여에 동의한 뒤에 쓸 수 있어요."; return; }
-    connect.disabled=true; status.textContent="연결 코드를 만드는 중이에요…";
+    connect.disabled=true;
+    if(!await askTelegramConsent()){ status.textContent="동의하지 않아 연결하지 않았어요. 텔레그램 없이도 Docdall을 그대로 쓸 수 있어요."; connect.disabled=false; return; }
+    status.textContent="연결 코드를 만드는 중이에요…";
     try{
-      const r=await fetch("/api/telegram-connect",{method:"POST",headers:auth,body:JSON.stringify(book)}); const o=await r.json().catch(()=>({}));
+      const r=await fetch("/api/telegram-connect",{method:"POST",headers:auth,body:JSON.stringify(Object.assign({telegramConsent:DOCDALL_TELEGRAM_CONSENT.VERSION},book))}); const o=await r.json().catch(()=>({}));
       if(r.ok&&o.connectionCode){
         status.textContent=`연결 코드 ${o.connectionCode} · 15분 안에 텔레그램 봇에서 Start를 누르고 ‘연결 승인’을 눌러 주세요.`;
         box.querySelectorAll("a.telegram-open").forEach(a=>a.remove());

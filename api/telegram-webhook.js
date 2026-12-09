@@ -45,17 +45,18 @@ async function onStart(chatId, code) {
   });
 }
 
-async function onApprove(chatId, callbackId, code) {
-  const result = await store.approve(code, chatId);
+async function onApprove(chatId, callbackId, code, updateId) {
+  const result = await store.approve(code, chatId, updateId);
   await answerCallback(callbackId, result.ok ? "연결됐어요" : result.code === "connection_code_expired" ? "연결 코드가 만료됐어요" : "이미 처리됐거나 잘못된 코드예요");
   if (!result.ok) return sendTelegram(chatId, result.code === "connection_code_expired" ? "연결 코드가 만료됐어요. Docdall에서 새 코드를 받아 주세요." : "이 연결 요청은 이미 처리됐거나 잘못된 코드예요.");
   return sendTelegram(chatId, "연결이 완료됐어요. 지금은 편집자와 대화 중이에요.\n· /fan 을 보내면 이 책의 핵심 독자와 대화해요.\n· /editor 로 다시 편집자에게 돌아와요.\n· “일정 보여줘”, “3일 미뤄 줘”처럼 말하면 집필 일정을 확인·조정할 수 있어요.");
 }
 
-async function onSwitch(chatId, ctx, role) {
+async function onSwitch(chatId, ctx, role, updateId) {
   const target = ctx.byRole[role];
   if (!target) return sendTelegram(chatId, `아직 이 책에는 ${ROLE_NAME[role]} 연결이 없어요. Docdall에서 ‘텔레그램 다시 연결하기’를 눌러 주세요.`);
-  await store.touch(target);
+  const moved = await store.touch(target, updateId);
+  if (moved.stale) return; // 더 나중에 보낸 전환 명령이 이미 처리됨 — 옛 명령은 조용히 무시
   return sendTelegram(chatId, role === "fan" ? "이 책의 핵심 독자와 대화로 전환했어요." : "편집자와 대화로 전환했어요.");
 }
 
@@ -107,7 +108,7 @@ module.exports = async function handler(req, res) {
     if (!store.valid()) { await sendTelegram(chatId, "Docdall 서버 설정이 아직 끝나지 않았어요."); return send(res, 200, { ok: true, ignored: "store_not_configured" }); }
 
     const approve = callback && typeof callback.data === "string" && callback.data.match(/^docdall:approve:([A-Fa-f0-9]{8})$/);
-    if (approve) { await onApprove(chatId, callback.id, approve[1]); return send(res, 200, { ok: true, handled: "approve" }); }
+    if (approve) { await onApprove(chatId, callback.id, approve[1], update.update_id); return send(res, 200, { ok: true, handled: "approve" }); }
     if (callback) { await answerCallback(callback.id, ""); return send(res, 200, { ok: true, ignored: "callback" }); }
 
     const text = msg && typeof msg.text === "string" ? msg.text.trim() : "";
@@ -118,7 +119,7 @@ module.exports = async function handler(req, res) {
     const ctx = await store.activeForChat(chatId);
     if (!ctx) { await sendTelegram(chatId, "아직 이 대화방은 Docdall 책과 연결되지 않았어요. " + HELP); return send(res, 200, { ok: true, handled: "not_connected" }); }
     const sw = text.match(/^\/(editor|fan)(?:@\w+)?$/i);
-    if (sw) { await onSwitch(chatId, ctx, sw[1].toLowerCase()); return send(res, 200, { ok: true, handled: "switch" }); }
+    if (sw) { await onSwitch(chatId, ctx, sw[1].toLowerCase(), update.update_id); return send(res, 200, { ok: true, handled: "switch" }); }
     await onMessage(chatId, text, ctx);
     return send(res, 200, { ok: true, handled: "message" });
   } catch (e) {

@@ -31,6 +31,7 @@ function match(row, filters) {
     const val = row[k] == null ? null : String(row[k]);
     if (v.startsWith("eq.")) return val === v.slice(3);
     if (v.startsWith("in.(")) return v.slice(4, -1).split(",").includes(val);
+    if (v.startsWith("lt.")) return Number(row[k] || 0) < Number(v.slice(3));
     if (v === "not.is.null") return val !== null;
     throw new Error("filter not supported: " + k + "=" + v);
   });
@@ -41,7 +42,10 @@ function supabase(url, init) {
   if (!list) return json(404, { message: "no table" });
   if (method === "GET") {
     let out = list.filter(r => match(r, filters));
-    if (opts.order) { const [col, dir] = opts.order.split("."); out = out.slice().sort((a, b) => (String(a[col]) < String(b[col]) ? -1 : 1) * (dir === "desc" ? -1 : 1)); }
+    if (opts.order) {
+      const keys = opts.order.split(",").map(k => k.split("."));
+      out = out.slice().sort((a, b) => { for (const [col, dir] of keys) { const x = a[col] == null ? 0 : a[col], y = b[col] == null ? 0 : b[col]; if (x === y) continue; const c = (typeof x === "number" ? x - y : String(x) < String(y) ? -1 : 1); return c * (dir === "desc" ? -1 : 1); } return 0; });
+    }
     if (opts.limit) out = out.slice(0, opts.limit);
     return json(200, out.map(r => Object.assign({}, r)));
   }
@@ -94,6 +98,7 @@ async function call(handler, { method = "GET", url = "/", headers = {}, body } =
   return { status: res.statusCode, body: res.body };
 }
 const INV = { "x-invite-code": "inv" };
+const CV = require("../public/telegram-consent.js").VERSION;
 const hook = (update, secret = "hook-secret") => call(H.webhook, { method: "POST", url: "/api/telegram-webhook", headers: { "x-telegram-bot-api-secret-token": secret }, body: update });
 let uid = 1;
 const say = (chat, text) => hook({ update_id: uid++, message: { message_id: uid, chat: { id: chat }, text } });
@@ -118,12 +123,12 @@ async function check(name, fn) {
     assert.strictEqual((await hook({ message: { chat: { id: 1 }, text: "hi" } }, "wrong")).status, 401);
   });
   await check("연구 동의 안 한 작가는 연결 코드 발급 거절(consent_required)", async () => {
-    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: C, bookId: "bookC" } });
+    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: C, bookId: "bookC", telegramConsent: CV } });
     assert.strictEqual(r.status, 409); assert.strictEqual(r.body.code, "consent_required");
   });
   let codeA;
   await check("연결 코드 생성 + 봇 링크(단일 봇)", async () => {
-    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: A, bookId: "bookA" } });
+    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: A, bookId: "bookA", telegramConsent: CV } });
     assert.strictEqual(r.status, 200); codeA = r.body.connectionCode;
     assert.match(codeA, /^[A-F0-9]{8}$/); assert.strictEqual(r.body.botUrl, "https://t.me/mekhander_tt_hermes_bot?start=" + codeA);
   });
@@ -148,7 +153,7 @@ async function check(name, fn) {
     assert.ok(!db.telegram_connections.some(r => r.chat_id === "999"));
   });
   await check("작가 B는 다른 대화방(222)에 연결", async () => {
-    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: B, bookId: "bookB" } });
+    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: B, bookId: "bookB", telegramConsent: CV } });
     await say(222, "/start " + r.body.connectionCode); await tap(222, "docdall:approve:" + r.body.connectionCode);
     assert.strictEqual(db.telegram_connections.filter(x => x.chat_id === "222").length, 2);
   });
@@ -217,14 +222,14 @@ async function check(name, fn) {
   });
   await check("만료 코드(15분 지남)는 승인 안 됨", async () => {
     db.sessions.push({ session_id: "sessA2_aaaaaaaaaaaaaaa" });
-    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: "sessA2_aaaaaaaaaaaaaaa", bookId: "bookX" } });
+    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: "sessA2_aaaaaaaaaaaaaaa", bookId: "bookX", telegramConsent: CV } });
     const row = db.telegram_connections.find(x => x.connection_code === r.body.connectionCode);
     row.created_at = new Date(Date.now() - 16 * 60 * 1000).toISOString();
     await say(444, "/start " + r.body.connectionCode); assert.match(lastTo(444).text, /만료/);
     await tap(444, "docdall:approve:" + r.body.connectionCode); assert.match(lastTo(444).text, /만료/);
     assert.strictEqual(row.status, "pending");
     // 재발급하면 새 코드는 바로 쓸 수 있다(예전 버그: 재발급 코드도 만료 처리)
-    const again = await call(H.connect, { method: "POST", headers: INV, body: { sid: "sessA2_aaaaaaaaaaaaaaa", bookId: "bookX" } });
+    const again = await call(H.connect, { method: "POST", headers: INV, body: { sid: "sessA2_aaaaaaaaaaaaaaa", bookId: "bookX", telegramConsent: CV } });
     await say(444, "/start " + again.body.connectionCode);
     assert.ok(lastTo(444).reply_markup, "재발급 코드에 승인 버튼이 와야 함");
   });
@@ -235,12 +240,41 @@ async function check(name, fn) {
     const none = await call(H.telegram, { method: "POST", headers: INV, body: { sid: C, bookId: "bookC", message: "x" } });
     assert.strictEqual(none.status, 409);
   });
+  await check("텔레그램 별도 동의 없이는 연결 코드 발급 안 됨(없음·옛 버전)", async () => {
+    for (const bad of [undefined, "2020-01-01", true]) {
+      const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: A, bookId: "bookA", telegramConsent: bad } });
+      assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, "telegram_consent_required");
+    }
+  });
+  await check("동의한 버전·시각이 연결 기록에 남음", async () => {
+    const row = db.telegram_connections.find(r => r.session_id === A && r.book_id === "bookA" && r.role === "editor");
+    assert.strictEqual(row.consent_version, CV); assert.ok(row.consent_at);
+  });
+  await check("연구 동의 없이도(=텔레그램 안 써도) 기존 기능은 영향 없음: 상태 조회는 그대로", async () => {
+    const r = await call(H.connect, { headers: INV, url: `/api/telegram-connect?sid=${C}&bookId=bookC` });
+    assert.strictEqual(r.status, 200); assert.strictEqual(r.body.status, "not_connected");
+  });
+  await check("/fan → /editor를 빠르게 보내 서버가 순서를 바꿔 처리해도 마지막 명령(편집자)이 이긴다", async () => {
+    await hook({ update_id: 5001, message: { message_id: 1, chat: { id: 111 }, text: "/editor" } });   // 나중에 보낸 명령이 먼저 처리됨
+    await hook({ update_id: 5000, message: { message_id: 2, chat: { id: 111 }, text: "/fan" } });      // 먼저 보낸 옛 명령이 늦게 도착
+    const rows = db.telegram_connections.filter(r => r.chat_id === "111" && r.book_id === "bookA").sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+    assert.strictEqual(rows[0].role, "editor");
+    await say(111, "지금 누구예요?"); assert.strictEqual(lastTo(111).text, "[EDITOR] 책A 답변");
+    // 순서대로 오면 정상 전환
+    await hook({ update_id: 5002, message: { message_id: 3, chat: { id: 111 }, text: "/fan" } });
+    await say(111, "그럼 지금은?"); assert.strictEqual(lastTo(111).text, "[FAN] 책A 답변");
+    await hook({ update_id: 5003, message: { message_id: 4, chat: { id: 111 }, text: "/editor" } });
+    await say(111, "다시 편집자죠?"); assert.strictEqual(lastTo(111).text, "[EDITOR] 책A 답변");
+  });
   await check("웹 피드백과 텔레그램이 같은 인격 정의 사용", async () => {
     const P = require("../public/personas.js");
     const html = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
     assert.ok(html.includes('<script src="/personas.js"></script>'));
     assert.ok(html.includes("${P.rulesText(P.EDITOR_RULES)}") && html.includes("${P.READER_RULE}"));
     assert.ok(html.includes("DOCDALL_PERSONAS.planLines(S, L)"));
+    assert.ok(html.includes('<script src="/telegram-consent.js"></script>') && html.includes("askTelegramConsent()") && html.includes("telegramConsent:DOCDALL_TELEGRAM_CONSENT.VERSION"));
+    const C = require("../public/telegram-consent.js");
+    assert.ok(C.POINTS.some(t => /텔레그램/.test(t) && /AI/.test(t)) && C.POINTS.some(t => /일정/.test(t) && /대화방/.test(t)) && C.POINTS.some(t => /연결하지 않아도/.test(t)));
     const ed = P.chatPrompt("editor", "- x", "", "", "q"), fan = P.chatPrompt("fan", "- x", "", "", "q");
     P.EDITOR_RULES.forEach(r => assert.ok(ed.includes(r)));
     assert.ok(fan.includes(P.READER_RULE));

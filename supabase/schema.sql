@@ -40,8 +40,15 @@ create table if not exists public.telegram_connections (
   created_at      timestamptz not null default now(),
   connected_at    timestamptz,
   updated_at      timestamptz not null default now(),
+  consent_version text,                        -- 연결할 때 동의한 텔레그램 동의 문구 버전
+  consent_at      timestamptz,
+  active_update_id bigint not null default 0,  -- 마지막으로 처리한 /editor·/fan 명령의 텔레그램 update_id(빠른 연속 전환 순서 보장)
   primary key (session_id, book_id, role)
 );
+-- 이미 표를 만든 경우를 위한 추가(여러 번 실행해도 안전, 기존 데이터는 그대로)
+alter table public.telegram_connections add column if not exists consent_version text;
+alter table public.telegram_connections add column if not exists consent_at timestamptz;
+alter table public.telegram_connections add column if not exists active_update_id bigint not null default 0;
 create index if not exists telegram_connections_code_idx on public.telegram_connections (connection_code, status);
 create index if not exists telegram_connections_chat_idx on public.telegram_connections (chat_id, status);
 

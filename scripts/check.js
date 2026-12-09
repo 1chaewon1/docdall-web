@@ -16,6 +16,7 @@ const required = [
   ["편집자·팬 알림", "telegramFanMessage"],
   ["편집자·독자 공통 인격", "DOCDALL_PERSONAS"],
   ["텔레그램 일정 변경 반영", "DOCDALL_SCHEDULE.shift"],
+  ["텔레그램 연결 시점 동의", "askTelegramConsent"],
   ["출판 제작", "exportBookForPrint"],
   ["EPUB 내보내기", "exportBookAsEpub"],
   ["표지 제작", "cover-studio"],
@@ -31,7 +32,7 @@ const temp = path.join(os.tmpdir(), `docdall-check-${process.pid}.js`);
 try {
   const scripts = [...html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   fs.writeFileSync(temp, scripts.join("\n"), "utf8");
-  const targets = [temp, "server.js", "api/ai.js", "api/log.js", "api/telegram.js", "api/telegram-connect.js", "api/telegram-schedule.js", "api/telegram-webhook.js", "api/cover-image.js", "api/health.js", "lib/claude.js", "lib/telegram.js", "lib/telegram-connections.js", "public/personas.js", "public/schedule.js"];
+  const targets = [temp, "server.js", "api/ai.js", "api/log.js", "api/telegram.js", "api/telegram-connect.js", "api/telegram-schedule.js", "api/telegram-webhook.js", "api/cover-image.js", "api/health.js", "lib/claude.js", "lib/telegram.js", "lib/telegram-connections.js", "public/personas.js", "public/schedule.js", "public/telegram-consent.js"];
   for (const target of targets) {
     const result = spawnSync(process.execPath, ["--check", target], { cwd: root, encoding: "utf8" });
     if (result.status !== 0) {
