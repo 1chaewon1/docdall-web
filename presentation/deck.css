@@ -334,3 +334,12 @@ html[data-mode=embed] .toast{display:none}
 #features-rubric .lead{font-size:26px}
 #features-rubric .crit li{font-size:40px;padding:16px 8px}
 #features-rubric .rules .box{padding:16px 22px}
+
+/* ── 팀 R&R ── */
+.rnr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.rnr .card{padding:28px 34px;display:flex;flex-direction:column;gap:12px}
+.rnr .who-n{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--ink);margin:2px 0 0}
+.rnr .rr b{font-size:22px;color:var(--g)}
+.rnr .fb{margin-top:4px;font-size:20px}.rnr .fb li{margin:4px 0}
+.rnr .slot{min-height:0}
+.rnr .card>.tag{align-self:flex-start}
