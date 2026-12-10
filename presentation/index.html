@@ -3,243 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>닥달 발표 · 문제 정의와 주요 기능</title>
-<meta name="claude:search" content="닥달(Docdall) 조별 프로젝트 발표용 웹 슬라이드 중 문제 정의와 주요 기능 개요 부분. 화살표 키나 버튼으로 넘기며 보는 세로 슬라이드로, Human-AI-Human 협력 구조 도식, 편집실 다섯 단계, 인터뷰 루브릭과 다음 질문 규칙을 담는다. 짙은 초록과 주황 강조, 명조 제목의 차분한 화면.">
+<title>Docdall 발표 · AI 기반 비즈니스 변화 11조</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: 차분한 편집자의 발표. 말보다 구조가 먼저 보이게.
-   IDEA: 편집실의 교정지. 작가의 말(사람)과 편집자의 메모(AI)가 한 장 위에 구분되어 놓인다.
-   PICTURE: Human → AI(편집자·독자) → Human 고리 도식, 편집실 실제 화면.
-   COLOUR/TYPE: 발표 덱과 같은 짙은 초록 #2E5E57, 주황 #A84C17, 바탕 #F6F7F4. Noto Serif KR 제목 + IBM Plex Sans KR 본문.
-   LAYOUT: 한 화면 = 한 장. 위 막대에 파트, 아래에 쪽수와 넘김 버튼. */
-:root{color-scheme:light dark;
- --bg:light-dark(#F6F7F4,#121816);--card:light-dark(#fff,#1b2320);--ink:light-dark(#1E2320,#E8ECE9);
- --sub:light-dark(#4F5953,#B5BEBB);--mute:light-dark(#6F7A74,#8E9893);--line:light-dark(#D9DED8,#2E3934);
- --g:light-dark(#2E5E57,#7FB5AB);--gs:light-dark(#E3EEEA,#1E302B);--o:light-dark(#A84C17,#E59562);--os:light-dark(#F7E8DE,#3A2619)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-snap-type:y proximity;scroll-padding-top:56px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
-h1,h2,h3{font-family:"Noto Serif KR",serif;font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
-h2{font-size:clamp(28px,3.6vw,44px)}h3{font-size:20px;line-height:1.35}
-p{margin:0}
-.top{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;padding:10px max(4vw,14px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto}
-.top b{font-family:"Noto Serif KR",serif;color:var(--g);margin-right:10px;flex:none}
-.top a{flex:none;font-size:14px;color:var(--sub);text-decoration:none;padding:6px 12px;border-radius:99px}
-.top a.on{background:var(--g);color:#fff}
-.slide{min-height:calc(100vh - 56px);scroll-snap-align:start;padding:clamp(28px,5vw,72px) max(6vw,18px) 88px;display:flex;flex-direction:column;justify-content:center;gap:28px;border-bottom:1px solid var(--line);max-width:1400px;margin:auto}
-.kick{font-size:15px;color:var(--g);font-weight:600}
-.lead{font-size:clamp(17px,1.6vw,20px);color:var(--sub);max-width:46em}
-.grid{display:grid;gap:18px}
-.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
-.q{font-family:"Noto Serif KR",serif;font-size:21px;line-height:1.45;margin:8px 0 10px;color:var(--ink)}
-.who{font-size:14px;color:var(--mute)}
-.small{font-size:15px;color:var(--sub)}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--gs);color:var(--g)}
-.tag.o{background:var(--os);color:var(--o)}.tag.h{background:transparent;border:1px solid var(--line);color:var(--sub)}
-/* 표지 */
-.cover{justify-content:center}
-.cover h1{font-size:clamp(56px,10vw,120px);color:var(--g);line-height:1}
-.cover .motto{font-family:"Noto Serif KR",serif;font-size:clamp(22px,2.8vw,34px);line-height:1.45;max-width:20em}
-.cover .motto em{font-style:normal;color:var(--o)}
-/* 표 */
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
-th{font-size:14px;color:var(--mute);font-weight:500;background:color-mix(in srgb,var(--gs) 50%,var(--card))}
-tr:last-child td{border-bottom:0}
-tr.us td{background:var(--gs);font-weight:600}tr.us td:first-child{color:var(--g)}
-/* HAH */
-.hah{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center}
-.fig{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
-.fig svg{width:100%;height:auto;display:block}
-.fig text{font-family:"IBM Plex Sans KR",sans-serif;fill:var(--ink)}
-.cite{font-size:13px;color:var(--mute)}
-.not{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--mute)}
-.not s{text-decoration-color:var(--o);text-decoration-thickness:2px}
-/* 단계 */
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s}
-.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px;position:relative}
-.step .n{font-family:"Noto Serif KR",serif;font-size:30px;color:var(--g);line-height:1}
-.step h3{font-size:18px}.step p{font-size:15px;color:var(--sub)}
-.step .tags{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px}
-.pre{font-size:15px;color:var(--sub);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
-/* 기능 화면 */
-.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.shot{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.shot img{width:100%;border-radius:8px;border:1px solid var(--line);background:#fff;aspect-ratio:16/9;object-fit:cover;object-position:top}
-.shot figcaption{font-size:15px;color:var(--sub)}.shot figcaption b{color:var(--ink)}
-/* 루브릭 */
-.tabs{display:flex;flex-wrap:wrap;gap:8px}
-.tabs button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--g);border-color:var(--g);color:#fff}
-.tabs button:focus-visible,.nav button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
-.rub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.rub .cond{grid-column:1/-1;font-size:18px}
-.ans{border-radius:14px;padding:20px;border:1px solid var(--line);background:var(--card)}
-.ans .q{font-size:19px}
-.ans.weak{border-style:dashed}.ans.clear{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
-.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.legend div{font-size:15px;color:var(--sub)}.legend b{display:block;color:var(--ink);font-size:16px}
-/* 흐름 */
-.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
-.lane{display:flex;flex-direction:column;gap:10px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:16px}
-.box.ai{border-color:var(--o);background:var(--os)}.box.code{border-color:var(--g);background:var(--gs)}
-.box .tag{margin-bottom:6px}
-.arrow{text-align:center;color:var(--mute);font-size:18px;line-height:1}
-.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.ladder span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:15px}
-.ladder span:last-child{border-color:var(--g);color:var(--g);font-weight:600}
-.blank{border:2px dashed var(--line);border-radius:16px;min-height:300px;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px}
-.blank a{color:var(--g)}
-.grp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;font-size:14px;font-weight:600}
-.grp span{border-top:3px solid var(--g);padding-top:8px;color:var(--g)}.grp .w{border-color:var(--o);color:var(--o)}
-.pmap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.pmap .box h3{margin:4px 0}
-.doc{background:#fff;color:#1E2320;border:1px solid var(--line);border-radius:6px;padding:26px 28px;box-shadow:6px 6px 0 var(--gs)}
-.doc-h{font-family:"Noto Serif KR",serif;font-size:24px;font-weight:700;color:#2E5E57;border-bottom:2px solid #2E5E57;padding-bottom:10px;margin-bottom:6px}
-.doc .row{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid #D9DED8;font-size:15px}
-.doc .row span{color:#4F5953}.doc .hw b{color:#A84C17}.doc .row:last-child{border:0}
-.wflow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.5fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
-.wflow .arrow{align-self:center}.wflow h3{margin:4px 0}
-.fb{margin:6px 0 0;padding-left:18px;font-size:15px;color:var(--sub)}.fb li{margin:4px 0}.fb b{color:var(--ink)}
-.card.dash{border-style:dashed;background:transparent}.next{display:flex;flex-direction:column;gap:10px}
-@media(max-width:900px){.pmap,.wflow{grid-template-columns:minmax(0,1fr)}.wflow .arrow{transform:rotate(90deg)}.grp{grid-template-columns:minmax(0,1fr)}.grp span{grid-column:auto!important}}
-.foot{position:fixed;right:max(3vw,12px);bottom:14px;z-index:6;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 14px;font-size:14px;color:var(--sub);box-shadow:0 4px 18px rgb(0 0 0/.08)}
-.nav button{font:inherit;width:44px;height:44px;border-radius:99px;border:0;background:var(--gs);color:var(--g);font-size:18px;cursor:pointer}
-.part{background:var(--g);color:#fff;min-height:60vh}
-.part .kick{color:#cfe3de}.part h2{font-size:clamp(40px,6vw,72px)}.part .lead{color:#e3eeea}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.slide.in>*{animation:up .5s ease both}@keyframes up{from{opacity:0;transform:translateY(10px)}}}
-@media(max-width:900px){.c3,.steps{grid-template-columns:minmax(0,1fr)}.hah,.flow,.shots{grid-template-columns:minmax(0,1fr)}.slide{min-height:auto}}
-@media(max-width:600px){.c2,.rub,.legend{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.foot span{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+<!--
+  편집 안내 (자세한 규칙은 README.md, INTERACTIONS.md)
+  - 한 장 = <section class="slide" id="…" data-part="…">
+  - 기본: 장이 바뀌면 내용이 함께 나온다. 차례로 떠오르게 하려면 부모에 class="stagger"
+  - 화살표 단계는 핵심 강조에만, 한 장에 1~2개:
+      class="f"            → 눌러야 나타남
+      class="em" data-f="n" → 늘 보이고, 눌러야 강조됨
+  - 대본: 각 장 끝의 <aside class="notes" data-time="목표초">, 문단마다 data-at="이 문단을 말할 단계"
+-->
 </head>
 <body>
-<nav class="top" aria-label="파트"><b>닥달</b><a href="#cover" data-p="cover">표지</a><a href="#problem" data-p="problem">1 문제 정의</a><a href="#features" data-p="features">2 주요 기능</a></nav>
+<div class="stage">
 
-<main>
-<section class="slide cover" id="cover" data-p="cover">
+<!-- ═══ 표지 ═══ -->
+<section class="slide cover" id="cover" data-part="">
  <p class="kick">AI 기반 비즈니스 변화 조별 프로젝트 발표 · 11조 박성규, 박채원, 서은아, 신정원</p>
- <h1>닥달</h1>
+ <h1>Docdall<span class="dot">.</span></h1>
  <p class="motto">AI는 대신 쓰지 않는다.<br><em>질문을 던지고, 작가가 쓴다.</em></p>
  <p class="lead">초보 작가가 AI 편집자의 도움을 받아 창작 욕구를 한 권의 책으로 풀어내도록 돕는 웹 서비스</p>
- <p class="small"><a href="https://docdall-web.vercel.app/" style="color:var(--g)">docdall-web.vercel.app</a></p>
+ <p class="small"><a href="https://docdall-web.vercel.app/">docdall-web.vercel.app</a></p>
+ <aside class="notes" data-time="20">
+  <p>안녕하세요, 11조입니다. 저희가 만든 서비스는 ‘닥달’입니다.</p>
+  <p>한 문장으로 말씀드리면, AI가 대신 쓰지 않고 질문을 던져서 작가가 직접 쓰게 하는 서비스입니다. 책을 쓰고 싶은 초보 작가가 AI 편집자의 도움으로 자기 이야기를 한 권의 책으로 풀어내도록 돕습니다.</p>
+ </aside>
 </section>
 
-<section class="slide part" id="problem" data-p="problem">
+<!-- ═══ Part 1 ═══ -->
+<section class="slide part" id="problem" data-no="01" data-part="1 문제 정의">
  <p class="kick">Part 1</p>
  <h2>문제 정의</h2>
  <p class="lead">어디서 출발했고, 누구를 위해, 무엇을 만들려 했나</p>
+ <aside class="notes" data-time="10">
+  <p>먼저 문제 정의입니다. 어디서 출발했고, 누구를 위해, 무엇을 만들려 했는지 말씀드리겠습니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="problem-start" data-p="problem">
+<section class="slide" id="problem-start" data-part="1 문제 정의">
  <p class="kick">1-1 출발점</p>
  <h2>이야기는 있는데, 기획서 작성 단계에서 멈춘다</h2>
- <div class="grid c3">
+ <div class="grid c3 stagger">
   <div class="card"><span class="who">출간 경험자 인터뷰</span><p class="q">“기획서가 가장 오래 걸리고 어려웠다”</p><p class="small">출판 경험 없이 독자에 맞춘 기획을 구상하기 어려웠다는 회고. 사전 인터뷰에서도 같은 답이 나왔다.</p></div>
   <div class="card"><span class="who">프로젝트 팀원 인터뷰</span><p class="q">“책을 어떻게 구성해야 할지 막막하다”</p><p class="small">목차를 짜도 이 구성이 책이 될지, 독자에게 읽힐지 판단하지 못한다.</p></div>
   <div class="card"><span class="who">ChatGPT·AI 대필 서비스에 맡겨 본 경험</span><p class="q">“내 글 같지 않아 그만둔다”</p><p class="small">목차를 통째로 맡기면 그럴듯하지만, 고유한 이야기가 빠져 있다.</p></div>
  </div>
- <p class="lead">막히는 곳은 문장이 아니라 <b>소재를 출간 기획으로 바꾸는 단계</b>였고, AI에게 통째로 맡기면 그 자리에 작가 자신이 빠졌다.</p>
+ <p class="lead f">막히는 곳은 문장이 아니라 <b>소재를 출간 기획으로 바꾸는 단계</b>였고, AI에게 통째로 맡기면 그 자리에 작가 자신이 빠졌다.</p>
+ <aside class="notes" data-time="50">
+  <p>출발점은 세 가지 목소리였습니다.</p>
+  <p>출간 경험자는 기획서가 가장 오래 걸리고 어려웠다고 했습니다. 출판 경험 없이 독자에 맞춘 기획을 짜기가 어려웠다는 거죠.</p>
+  <p>팀원 인터뷰에서도 책을 어떻게 구성해야 할지 막막하다는 답이 나왔습니다. 목차를 짜도 이게 책이 될지 판단이 안 된다는 겁니다.</p>
+  <p>그래서 AI에 맡겨 보면, 그럴듯하지만 ‘내 글 같지 않아서’ 그만두게 됩니다.</p>
+  <p data-at="1">정리하면, 막히는 곳은 문장이 아니라 소재를 출간 기획으로 바꾸는 단계였고, AI에 통째로 맡기면 그 자리에서 작가 자신이 빠졌습니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="problem-target" data-p="problem">
+<section class="slide" id="problem-target" data-part="1 문제 정의">
  <p class="kick">1-2 타겟과 제공하려는 것</p>
  <h2>책을 써 본 적 없는 사람이, 자기 이야기로 첫 책을 기획하도록</h2>
- <div class="grid c2">
+ <div class="grid c2 stagger">
   <div class="card"><span class="tag">누가 쓰는가</span><p class="q">아직 글을 써 보지 못한 사람</p><p class="small">책을 쓰고 싶은 동기와 소재는 있지만, 출판 경험이 없어 소재를 출간 기획으로 바꾸지 못하는 사람. 동기는 자기표현, 버킷리스트, 이력(Resume). 수익화보다 글쓰기 그 자체.</p></div>
   <div class="card"><span class="tag o">손에 쥘 것</span><p class="q">출간 기획서, 그리고 첫 원고</p><p class="small">대화로 완성한 출간 기획서(기획 의도, 예상 독자, 책의 구성, 제목, 목차)와, 그 기획서를 기준으로 피드백을 받으며 쓴 첫 원고.</p></div>
  </div>
- <table class="stack">
+ <table>
   <thead><tr><th>방식</th><th>무엇을 기준으로</th><th>남는 어려움</th></tr></thead>
-  <tbody>
+  <tbody class="stagger">
    <tr><td>혼자 구상하기</td><td>작가의 감</td><td>소재를 출간 기획으로 바꾸기 막막하다</td></tr>
    <tr><td>생성형 AI에 맡겨 쓰기</td><td>그때그때의 요청</td><td>그럴듯하지만 내 이야기가 빠진다</td></tr>
    <tr><td>맞춤법 검사기</td><td>어문 규칙</td><td>책의 의도와 독자는 보지 않는다</td></tr>
-   <tr class="us"><td>닥달</td><td>작가가 정한 기획서</td><td>묻고 읽어 주되, 대신 쓰지 않는다</td></tr>
+   <tr class="us" data-f="1"><td>닥달</td><td>작가가 정한 기획서</td><td>묻고 읽어 주되, 대신 쓰지 않는다</td></tr>
   </tbody>
  </table>
+ <aside class="notes" data-time="50">
+  <p>그래서 타겟을 이렇게 정했습니다.</p>
+  <p>책을 쓰고 싶은 동기와 소재는 있지만 아직 글을 써 보지 못한 사람입니다. 수익보다는 자기표현, 버킷리스트, 이력처럼 글쓰기 그 자체가 동기인 분들입니다.</p>
+  <p>이분들이 손에 쥘 것은 두 가지입니다. 대화로 완성한 출간 기획서, 그리고 그 기획서를 기준으로 피드백을 받으며 쓴 첫 원고입니다.</p>
+  <p>기존 방법과 비교해 보면, 혼자 구상하면 막막하고, 생성형 AI에 맡기면 내 이야기가 빠지고, 맞춤법 검사기는 책의 의도와 독자를 보지 않습니다.</p>
+  <p data-at="1">닥달은 작가가 정한 기획서를 기준으로, 묻고 읽어 주되 대신 쓰지 않습니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="problem-hah" data-p="problem">
+<section class="slide tight" id="problem-hah" data-part="1 문제 정의">
  <p class="kick">1-3 Human – AI – Human</p>
  <h2>AI는 작가가 아니라, 편집자와 독자다</h2>
  <div class="hah">
   <div class="fig" role="img" aria-label="Human이 경험을 꺼내면, AI가 편집자로서 묻고 독자로서 읽어 주며, 다시 Human이 고르고 고쳐 확정하는 순환 구조">
-   <svg viewBox="0 0 640 360">
-    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6F8F88"/></marker></defs>
-    <path d="M150 150 C 210 110, 230 110, 262 120" fill="none" stroke="#6F8F88" stroke-width="2" marker-end="url(#ah)"/>
-    <path d="M378 120 C 410 110, 430 110, 490 150" fill="none" stroke="#6F8F88" stroke-width="2" marker-end="url(#ah)"/>
-    <path d="M520 250 C 450 340, 190 340, 120 250" fill="none" stroke="#A84C17" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
-    <text x="320" y="335" text-anchor="middle" font-size="14" style="fill:#A84C17">확정한 기획서로 다시 쓰고, 다시 묻는다</text>
-    <circle cx="100" cy="200" r="68" fill="#E3EEEA" stroke="#2E5E57" stroke-width="2"/>
-    <text x="100" y="192" text-anchor="middle" font-size="20" font-weight="600" style="fill:#2E5E57">Human</text>
-    <text x="100" y="216" text-anchor="middle" font-size="14" style="fill:#2E5E57">입력</text>
-    <circle cx="540" cy="200" r="68" fill="#E3EEEA" stroke="#2E5E57" stroke-width="2"/>
-    <text x="540" y="192" text-anchor="middle" font-size="20" font-weight="600" style="fill:#2E5E57">Human</text>
-    <text x="540" y="216" text-anchor="middle" font-size="14" style="fill:#2E5E57">결정</text>
-    <rect x="245" y="30" width="150" height="190" rx="18" fill="#F7E8DE" stroke="#A84C17" stroke-width="2"/>
-    <text x="320" y="62" text-anchor="middle" font-size="20" font-weight="600" style="fill:#A84C17">AI</text>
-    <rect x="262" y="78" width="116" height="58" rx="10" fill="#fff" stroke="#A84C17"/>
-    <text x="320" y="103" text-anchor="middle" font-size="16" font-weight="600" style="fill:#1E2320">편집자</text>
-    <text x="320" y="124" text-anchor="middle" font-size="12" style="fill:#4F5953">묻고, 후보를 낸다</text>
-    <rect x="262" y="146" width="116" height="58" rx="10" fill="#fff" stroke="#A84C17"/>
-    <text x="320" y="171" text-anchor="middle" font-size="16" font-weight="600" style="fill:#1E2320">독자</text>
-    <text x="320" y="192" text-anchor="middle" font-size="12" style="fill:#4F5953">읽고, 반응한다</text>
-    <text x="100" y="296" text-anchor="middle" font-size="13" style="fill:#4F5953">경험과 생각을 꺼낸다</text>
-    <text x="540" y="296" text-anchor="middle" font-size="13" style="fill:#4F5953">고르고 고쳐서 확정한다</text>
+   <svg viewBox="0 0 640 360" class="stagger">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6F8B84"/></marker></defs>
+    <g>
+     <circle cx="100" cy="200" r="68" fill="#12302A" stroke="#8FD3C1" stroke-width="2"/>
+     <text x="100" y="192" text-anchor="middle" font-size="20" font-weight="600" fill="#8FD3C1">Human</text>
+     <text x="100" y="216" text-anchor="middle" font-size="14" fill="#8FD3C1">입력</text>
+     <text x="100" y="296" text-anchor="middle" font-size="13" fill="#A9B3AD">경험과 생각을 꺼낸다</text>
+    </g>
+    <g>
+     <path class="draw" pathLength="1" d="M150 150 C 210 110, 230 110, 262 120" fill="none" stroke="#6F8B84" stroke-width="2" marker-end="url(#ah)"/>
+     <rect x="245" y="30" width="150" height="190" rx="18" fill="#2A1C13" stroke="#F2A46B" stroke-width="2"/>
+     <text x="320" y="62" text-anchor="middle" font-size="20" font-weight="600" fill="#F2A46B">AI</text>
+     <rect x="262" y="78" width="116" height="58" rx="10" fill="#121917" stroke="#F2A46B"/>
+     <text x="320" y="103" text-anchor="middle" font-size="16" font-weight="600" fill="#EDF0EB">편집자</text>
+     <text x="320" y="124" text-anchor="middle" font-size="12" fill="#A9B3AD">묻고, 후보를 낸다</text>
+    </g>
+    <g>
+     <rect x="262" y="146" width="116" height="58" rx="10" fill="#121917" stroke="#F2A46B"/>
+     <text x="320" y="171" text-anchor="middle" font-size="16" font-weight="600" fill="#EDF0EB">독자</text>
+     <text x="320" y="192" text-anchor="middle" font-size="12" fill="#A9B3AD">읽고, 반응한다</text>
+    </g>
+    <g>
+     <path class="draw" pathLength="1" d="M378 120 C 410 110, 430 110, 490 150" fill="none" stroke="#6F8B84" stroke-width="2" marker-end="url(#ah)"/>
+     <circle cx="540" cy="200" r="68" fill="#12302A" stroke="#8FD3C1" stroke-width="2"/>
+     <text x="540" y="192" text-anchor="middle" font-size="20" font-weight="600" fill="#8FD3C1">Human</text>
+     <text x="540" y="216" text-anchor="middle" font-size="14" fill="#8FD3C1">결정</text>
+     <text x="540" y="296" text-anchor="middle" font-size="13" fill="#A9B3AD">고르고 고쳐서 확정한다</text>
+    </g>
+    <g>
+     <path d="M520 250 C 450 340, 190 340, 120 250" fill="none" stroke="#F2A46B" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+     <text x="320" y="335" text-anchor="middle" font-size="14" fill="#F2A46B">확정한 기획서로 다시 쓰고, 다시 묻는다</text>
+    </g>
    </svg>
   </div>
-  <div class="lane">
+  <div class="lane stagger">
    <div class="box"><span class="tag">Human · 입력</span><p>작가가 자기 경험과 생각을 꺼낸다. 기획서에는 <b>작가가 직접 한 말만</b> 담긴다.</p></div>
-   <div class="box ai"><span class="tag o">AI · 편집자</span><p>한 번에 하나씩 묻고, 독자·구성·목차·가제 후보를 낸다. 쓴 글을 기획서에 비춰 점검한다.</p></div>
-   <div class="box ai"><span class="tag o">AI · 독자</span><p>작가가 고른 독자 캐릭터가 원고를 읽고, 독자의 눈으로 반응하고 궁금한 것을 묻는다.</p></div>
-   <div class="box"><span class="tag">Human · 결정</span><p>후보는 제안일 뿐. 고르고, 고치고, 확정하고, 원고를 쓰는 것은 작가다.</p></div>
+   <div class="box ai"><span class="tag o">AI · 편집자</span><p>한 번에 하나씩 묻고, 독자·구성·목차·가제 후보를 낸다.</p></div>
+   <div class="box ai"><span class="tag o">AI · 독자</span><p>작가가 고른 독자 캐릭터가 원고를 읽고 반응한다.</p></div>
+   <div class="box"><span class="tag">Human · 결정</span><p>고르고, 고치고, 확정하고, 원고를 쓰는 것은 작가다.</p></div>
   </div>
  </div>
- <div class="not"><span class="tag h">하지 않는 것</span><s>AI가 원고를 대신 쓴다</s><s>AI가 목차를 통째로 정한다</s></div>
- <p class="small">왜 사람이 써야 하나: 내 경험에서 이야기를 길어 올리는 일(문학)은 AI가 곧바로 대체하지 못한다. 그래서 AI를 생각을 구조화해 결과물로 만들도록 돕는 인간·기계 협력형 도구로 쓴다(협력형의 예: Grammarly, Sudowrite).*</p>
- <p class="cite">*이유정 (2025). AI 기반 문학 창작 도구의 유형과 특성 연구. 인문과학연구논총 46(2), 45–74. / Kraaijeveld (2024). AI-Generated Art and Fiction. AI &amp; Society 40 (위 논문에서 재인용).</p>
+ <div class="not f"><span class="tag h">하지 않는 것</span><s>AI가 원고를 대신 쓴다</s><s>AI가 목차를 통째로 정한다</s></div>
+ <p class="cite">근거: 경험에서 이야기를 길어 올리는 일(문학)은 AI가 곧바로 대체하지 못한다 → 인간·기계 협력형 도구(예: Grammarly, Sudowrite)로 설계. 이유정 (2025). AI 기반 문학 창작 도구의 유형과 특성 연구. 인문과학연구논총 46(2), 45–74. / Kraaijeveld (2024). AI-Generated Art and Fiction. AI &amp; Society 40 (위 논문에서 재인용).</p>
+ <aside class="notes" data-time="60">
+  <p>닥달의 핵심 구조는 Human–AI–Human입니다.</p>
+  <p>먼저 작가가 자기 경험과 생각을 꺼냅니다. 기획서에는 작가가 직접 한 말만 담깁니다.</p>
+  <p>AI는 첫째로 편집자입니다. 한 번에 하나씩 묻고, 독자나 목차 같은 후보를 냅니다.</p>
+  <p>둘째로 독자입니다. 작가가 고른 독자 캐릭터가 원고를 읽고 반응합니다.</p>
+  <p>그리고 고르고, 고치고, 확정하는 건 다시 작가입니다.</p>
+  <p data-at="1">확정한 기획서로 다시 쓰고 다시 묻는 순환이 이어집니다. AI가 원고를 대신 쓰거나 목차를 통째로 정하지는 않습니다. 경험에서 이야기를 길어 올리는 일은 AI가 대체하기 어렵다는 연구에 근거해 협력형 도구로 설계했습니다.</p>
+ </aside>
 </section>
 
-<section class="slide part" id="features" data-p="features">
+<!-- ═══ Part 2 ═══ -->
+<section class="slide part" id="features" data-no="02" data-part="2 주요 기능">
  <p class="kick">Part 2</p>
  <h2>주요 기능</h2>
- <p class="lead">Docdall 편집실: 대화 → 기획서 → 글쓰기</p>
+ <p class="lead">Docdall 편집실: 대화 → 기획서 → 글쓰기, 그리고 시연 영상</p>
+ <aside class="notes" data-time="10">
+  <p>이제 주요 기능입니다. 닥달 편집실은 대화에서 기획서로, 기획서에서 글쓰기로 이어집니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="features-flow" data-p="features">
+<section class="slide" id="features-flow" data-part="2 주요 기능">
  <p class="kick">2-1 편집실의 흐름</p>
  <h2>작가는 기획서를 완성하고, 그 기획서로 글을 쓴다</h2>
  <p class="pre">첫 화면 → 편집실 안내 → 호칭·하는 일·계기 → (선택) 기존 글 붙여 넣기 → 아래 다섯 단계</p>
- <div class="steps">
+ <div class="steps stagger">
   <div class="step"><span class="n">1</span><h3>이야기 찾기</h3><p>AI 편집자와 대화하며 소재, 핵심 내용, 필요성, 독자의 변화, 차별점, 저자의 고유성을 확인</p><div class="tags"><span class="tag o">편집자</span></div></div>
   <div class="step"><span class="n">2</span><h3>독자 만나기</h3><p>작가의 말을 근거로 독자 캐릭터 3명을 추천받고 1명을 고른다</p><div class="tags"><span class="tag o">편집자</span><span class="tag o">독자</span></div></div>
   <div class="step"><span class="n">3</span><h3>구성·목차 잡기</h3><p>구성 방향 2안 → 문체 예시 3개 → 목차 2안 중에서 고른다</p><div class="tags"><span class="tag o">편집자</span></div></div>
   <div class="step"><span class="n">4</span><h3>가제·기획서 확정</h3><p>한 줄 콘셉트와 가제를 정하고, 기획서를 고쳐 확정한다</p><div class="tags"><span class="tag o">편집자</span><span class="tag h">작가 확정</span></div></div>
-  <div class="step"><span class="n">5</span><h3>쓰고 피드백 받기</h3><p>장을 골라 쓰고 저장한다. 맞춤법 검사와 기획서 기준의 글 피드백, 고른 독자의 반응을 받는다</p><div class="tags"><span class="tag o">편집자</span><span class="tag o">독자</span></div></div>
+  <div class="step"><span class="n">5</span><h3>쓰고 피드백 받기</h3><p>장을 골라 쓰고 저장한다. 맞춤법, 기획서 기준 피드백, 독자의 반응을 받는다</p><div class="tags"><span class="tag o">편집자</span><span class="tag o">독자</span></div></div>
  </div>
  <div class="grp"><span style="grid-column:1/5">기획서 도출 (1~4단계) · 2-2 ~ 2-4</span><span class="w">집필·출간 · 2-5</span></div>
+ <aside class="notes" data-time="45">
+  <p>편집실에 들어오면 호칭과 하는 일, 쓰게 된 계기를 묻고, 원하면 기존 글을 붙여 넣을 수 있습니다. 그다음 다섯 단계입니다.</p>
+  <p>첫째, 이야기 찾기. AI 편집자와 대화하며 소재부터 저자의 고유성까지 여섯 가지를 확인합니다.</p>
+  <p>둘째, 독자 만나기. 작가의 말을 근거로 독자 캐릭터 세 명을 추천받아 한 명을 고릅니다.</p>
+  <p>셋째, 구성과 목차를 잡습니다. 구성 방향, 문체, 목차를 후보 중에서 고릅니다.</p>
+  <p>넷째, 가제를 정하고 기획서를 직접 고쳐 확정합니다.</p>
+  <p>다섯째, 장을 골라 쓰고 피드백을 받습니다.</p>
+  <p>1~4단계가 기획서 도출, 5단계가 집필입니다. 하나씩 보겠습니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="features-plan" data-p="features">
+<section class="slide tight" id="features-plan" data-part="2 주요 기능">
  <p class="kick">2-2 기획서 도출 · 흐름</p>
  <h2>대화가 쌓이면, 기획서가 한 칸씩 채워진다</h2>
  <div class="pmap">
-  <div class="lane">
+  <div class="lane stagger">
    <div class="box"><span class="tag o">편집자가 묻는다</span><h3>1 이야기 찾기</h3><p class="small">소재 → 핵심 내용 → 필요성 → 독자의 변화 → 차별점 → 저자의 고유성. 한 번에 하나씩, 루브릭으로 판정하며 묻는다.</p></div>
    <div class="box"><span class="tag o">편집자가 제안하고 작가가 고른다</span><h3>2 독자 만나기</h3><p class="small">작가의 말을 근거로 독자 캐릭터 3명 → 1명 선택</p></div>
    <div class="box"><span class="tag o">편집자가 제안하고 작가가 고른다</span><h3>3 구성·목차 잡기</h3><p class="small">구성 방향 2안 → 문체 예시 3개(또는 작가 문장) → 목차 2안(부 &gt; 장 &gt; 절)</p></div>
    <div class="box"><span class="tag h">작가가 확정한다</span><h3>4 가제·기획서 확정</h3><p class="small">한 줄 콘셉트 → 가제 후보 → 기획서를 직접 고쳐 확정</p></div>
   </div>
-  <div class="doc" aria-label="출간 기획서 양식">
+  <div class="doc stagger" aria-label="출간 기획서 양식">
    <p class="doc-h">출간 기획서</p>
    <div class="row"><b>가제</b><span>4 가제 후보에서 고르거나 직접 짓기</span></div>
-   <div class="row"><b>1 기획 의도</b><span>필요성 · 핵심 내용 · 차별점 · 중심 소재 · 저자의 고유성 ← 1 이야기 찾기</span></div>
+   <div class="row"><b>1 기획 의도</b><span>필요성 · 핵심 내용 · 차별점 · 중심 소재 · 저자의 고유성 ← 1</span></div>
    <div class="row"><b>2 예상 독자</b><span>독자 캐릭터 · 니즈 · 읽고 난 뒤의 변화 ← 1, 2</span></div>
    <div class="row"><b>3 책의 구성</b><span>구성 방향 · 문체 ← 3</span></div>
    <div class="row"><b>4 제목 아이디어</b><span>한 줄 콘셉트 · 다른 제목 후보 ← 4</span></div>
@@ -248,12 +200,20 @@ tr.us td{background:var(--gs);font-weight:600}tr.us td:first-child{color:var(--g
   </div>
  </div>
  <p class="small">기획서에는 작가가 직접 한 말만 담긴다. 대화하는 동안 옆의 기획서 판에 실시간으로 쓰이고, 확정 뒤에도 다시 열어 숙제를 채울 수 있다.</p>
+ <aside class="notes" data-time="45">
+  <p>기획서 도출은 대화가 쌓이면 오른쪽 기획서가 한 칸씩 채워지는 구조입니다.</p>
+  <p>이야기 찾기에서 편집자가 하나씩 물으면, 기획 의도가 채워집니다.</p>
+  <p>독자 캐릭터를 고르면 예상 독자가 채워지고,</p>
+  <p>구성 방향과 문체, 목차를 고르면 책의 구성과 목차가 채워집니다.</p>
+  <p>마지막으로 한 줄 콘셉트와 가제를 정하고, 작가가 기획서를 직접 고쳐 확정합니다.</p>
+  <p>기획서에는 작가가 한 말만 담기고, 보류한 항목은 ‘편집자의 숙제’로 남아 나중에 이어서 채웁니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="features-rubric" data-p="features">
+<section class="slide" id="features-rubric" data-part="2 주요 기능">
  <p class="kick">2-3 기획서 도출 · 인터뷰 루브릭</p>
  <h2>여섯 가지가 선명해질 때까지 묻는다</h2>
- <p class="lead">편집자는 작가에게서 소재를 이끌어 내기 위해, 답이 기준을 채웠는지 보고 다음 질문을 정한다. 기준을 눌러 약한 답과 선명한 답을 비교해 보세요.</p>
+ <p class="lead">편집자는 답이 기준을 채웠는지 보고 다음 질문을 정한다. 같은 기준에서 약한 답과 선명한 답은 이렇게 다르다.</p>
  <div class="tabs" role="tablist" id="tabs"></div>
  <div class="rub" id="rub" role="tabpanel" aria-live="polite"></div>
  <div class="legend">
@@ -261,60 +221,213 @@ tr.us td{background:var(--gs);font-weight:600}tr.us td:first-child{color:var(--g
   <div><b>다듬는 중</b>약한 신호다 → 다른 각도로 다시</div>
   <div><b>아직</b>말한 적이 없다 → 처음부터 묻기</div>
  </div>
+ <aside class="notes" data-time="60">
+  <p>이야기 찾기에서 편집자는 여섯 가지 기준이 선명해질 때까지 묻습니다.</p>
+  <p>소재를 예로 들면, ‘회사 다니면서 힘들었던 경험이 많아요’는 약한 답입니다. ‘퇴사 전날 밤 서랍에서 입사 첫날 적은 버티자 메모를 발견했어요’처럼 언제, 어디서, 무슨 일이 잡혀야 선명한 답입니다.</p>
+  <p>(숫자 키 1~6 또는 탭 클릭으로 다른 기준을 보여 줍니다. 예: 3 필요성, 4 독자의 변화)</p>
+  <p>판정은 선명, 다듬는 중, 아직 세 가지이고, 판정에 따라 다음 질문이 달라집니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="features-logic" data-p="features">
+<section class="slide" id="features-logic" data-part="2 주요 기능">
  <p class="kick">2-4 기획서 도출 · 판정과 규칙</p>
  <h2>AI가 판정하면, 다음에 물을 것은 코드가 정한다</h2>
  <div class="flow">
-  <div class="lane">
+  <div class="lane stagger">
    <div class="box"><span class="tag">작가</span><p>질문에 답한다</p></div>
    <div class="arrow">↓</div>
-   <div class="box ai"><span class="tag o">AI 판정</span><p>작가가 대화에서 실제로 한 말만 근거로, 기준마다 선명 · 다듬는 중 · 아직을 매긴다. 애매하면 ‘다듬는 중’. 작가의 표현을 살린 요약과 비어 있는 점을 남긴다.</p></div>
+   <div class="box ai"><span class="tag o">AI 판정</span><p>작가가 실제로 한 말만 근거로, 기준마다 선명 · 다듬는 중 · 아직을 매긴다. 애매하면 ‘다듬는 중’.</p></div>
    <div class="arrow">↓</div>
-   <div class="box code"><span class="tag">코드 규칙</span><p>판정을 보고 다음에 물을 것을 정한다. AI가 질문을 건너뛰거나 마음대로 단계를 넘기지 않는다.</p></div>
+   <div class="box code em" data-f="1"><span class="tag">코드 규칙</span><p>판정을 보고 다음에 물을 것을 정한다. AI가 질문을 건너뛰거나 단계를 마음대로 넘기지 않는다.</p></div>
   </div>
-  <div class="lane">
-   <div class="box"><h3>소재·핵심 내용은 세 단계로 좁힌다</h3><div class="ladder"><span>넓게</span><span>좁게</span><span>장면</span></div><p class="small" style="margin-top:8px">예: 어떤 이야기? → 그중 마음이 가는 시기·사람은? → 그때 가장 먼저 떠오르는 장면 하나는?</p></div>
-   <div class="box"><h3>막히면 선택지 3개</h3><p class="small">“모르겠어요”라고 하거나 세 단계 뒤에도 흐리면, 작가가 한 말을 재료로 서로 다른 방향의 선택지 3개를 낸다. 고른 뒤에는 비어 있는 점 하나만 묻는다.</p></div>
-   <div class="box"><h3>계속 안 풀리면 작가가 정한다</h3><p class="small">‘계속 다듬기 · 선택지 보기 · 일단 넘어가고 나중에 돌아오기’ 중에서 고른다. 보류한 항목은 숙제로 남아 기획서에서 이어서 채운다.</p></div>
-   <div class="box"><h3>이야기가 정리되면 다음 단계로</h3><p class="small">독자 → 구성 → 문체 → 목차 → 가제 순서로, 이번엔 AI가 후보를 내고 작가가 고른다.</p></div>
+  <div class="lane stagger">
+   <div class="box"><h3>소재·핵심 내용은 세 단계로 좁힌다</h3><div class="ladder"><span>넓게</span><span>좁게</span><span>장면</span></div><p class="small" style="margin-top:8px">어떤 이야기? → 마음이 가는 시기·사람은? → 가장 먼저 떠오르는 장면 하나는?</p></div>
+   <div class="box"><h3>막히면 선택지 3개</h3><p class="small">“모르겠어요”라고 하거나 세 단계 뒤에도 흐리면, 작가가 한 말을 재료로 다른 방향의 선택지 3개를 낸다.</p></div>
+   <div class="box"><h3>계속 안 풀리면 작가가 정한다</h3><p class="small">계속 다듬기 · 선택지 보기 · 일단 넘어가기. 보류한 항목은 숙제로 남는다.</p></div>
+   <div class="box"><h3>이야기가 정리되면 다음 단계로</h3><p class="small">독자 → 구성 → 문체 → 목차 → 가제 순서로, AI가 후보를 내고 작가가 고른다.</p></div>
   </div>
  </div>
+ <aside class="notes" data-time="55">
+  <p>그럼 판정은 누가 하고, 다음 질문은 누가 정할까요?</p>
+  <p>작가가 질문에 답하면,</p>
+  <p>AI가 작가가 실제로 한 말만 근거로 기준마다 판정합니다. 애매하면 ‘다듬는 중’으로 둡니다.</p>
+  <p data-at="1">다음에 무엇을 물을지는 코드 규칙이 정합니다. AI가 질문을 건너뛰거나 단계를 마음대로 넘기지 않게 하기 위해서입니다.</p>
+  <p data-at="1">소재와 핵심 내용은 넓게, 좁게, 장면 순으로 좁혀 갑니다.</p>
+  <p data-at="1">막히면 작가가 한 말을 재료로 선택지 세 개를 냅니다.</p>
+  <p data-at="1">그래도 안 풀리면 계속 다듬을지, 선택지를 볼지, 일단 넘어갈지 작가가 정합니다.</p>
+  <p data-at="1">이야기가 정리되면 독자, 구성, 문체, 목차, 가제 순으로 AI가 후보를 내고 작가가 고릅니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="features-write" data-p="features">
+<section class="slide" id="features-write" data-part="2 주요 기능">
  <p class="kick">2-5 기획서 도출 이후 · 집필과 출간</p>
  <h2>확정한 기획서가 집필의 기준이 된다</h2>
- <div class="wflow">
-  <div class="box"><span class="tag h">작가</span><h3>첫 글 정하기</h3><p class="small">가장 쓰고 싶은 장 하나와 쓸 날짜를 고른다. “첫 500자만 써 보세요. 완성하지 않아도 괜찮아요.”</p></div>
+ <div class="wflow stagger">
+  <div class="box"><span class="tag h">작가</span><h3>첫 글 정하기</h3><p class="small">가장 쓰고 싶은 장 하나와 쓸 날짜를 고른다. “첫 500자만 써 보세요.”</p></div>
   <div class="arrow">→</div>
   <div class="box"><span class="tag h">작가</span><h3>장을 골라 쓰고 저장</h3><p class="small">원고는 작가가 쓴다. 입력은 브라우저에 자동 보관된다.</p></div>
   <div class="arrow">→</div>
-  <div class="box ai"><span class="tag o">편집자 · 독자</span><h3>피드백 받기</h3><ul class="fb"><li><b>맞춤법 검사</b> 바뀐 어절만 보여 준다</li><li><b>글 피드백</b> 기획서의 장 목적·문체·읽고 난 뒤의 변화에 비춰 점검하고 묻는다</li><li><b>독자의 반응</b> 고른 독자 캐릭터의 눈으로 읽고 궁금한 것을 묻는다</li></ul></div>
+  <div class="box ai"><span class="tag o">편집자 · 독자</span><h3>피드백 받기</h3><ul class="fb"><li><b>맞춤법 검사</b> 바뀐 어절만 보여 준다</li><li><b>글 피드백</b> 장 목적·문체·독자의 변화에 비춰 점검</li><li><b>독자의 반응</b> 고른 독자의 눈으로 읽고 묻는다</li></ul></div>
   <div class="arrow">→</div>
-  <div class="box"><span class="tag h">작가</span><h3>고쳐 쓰고 다음 장으로</h3><p class="small">AI는 원고를 고치지 않는다. 고치는 것은 작가.</p></div>
+  <div class="box em" data-f="1"><span class="tag h">작가</span><h3>고쳐 쓰고 다음 장으로</h3><p class="small">AI는 원고를 고치지 않는다. 고치는 것은 작가.</p></div>
  </div>
  <div class="next">
   <p class="kick" style="color:var(--mute)">앞으로 이어질 흐름 (계획)</p>
-  <div class="grid c3">
+  <div class="grid c3 stagger">
    <div class="card dash"><h3>집필 페이스메이커</h3><p class="small">장별 목표일과 알림, 진행률로 완성까지 함께 간다</p></div>
    <div class="card dash"><h3>베타 리더 초대</h3><p class="small">AI 독자를 넘어, 실제 독자의 의견을 장별로 모은다</p></div>
-   <div class="card dash"><h3>출간 연결</h3><p class="small">출판사 투고용 제안서, 전자책·독립출판 원고로 내보낸다</p></div>
+   <div class="card dash"><h3>출간 연결</h3><p class="small">투고용 제안서, 전자책·독립출판 원고로 내보낸다</p></div>
   </div>
  </div>
+ <aside class="notes" data-time="50">
+  <p>기획서를 확정하면 이제 그 기획서가 집필의 기준이 됩니다.</p>
+  <p>먼저 가장 쓰고 싶은 장 하나와 쓸 날짜를 고릅니다. 완성하지 않아도 되니 첫 500자만 써 보자고 권합니다.</p>
+  <p>원고는 작가가 쓰고, 입력은 브라우저에 자동으로 보관됩니다.</p>
+  <p>저장하면 맞춤법 검사, 기획서 기준의 글 피드백, 그리고 고른 독자 캐릭터의 반응을 받습니다.</p>
+  <p data-at="1">AI는 원고를 고치지 않습니다. 고치는 것은 작가입니다.</p>
+  <p data-at="1">앞으로는 집필 페이스메이커, 베타 리더 초대, 출간 연결까지 이어 갈 계획입니다.</p>
+ </aside>
 </section>
 
-<section class="slide" id="features-demo" data-p="features">
+<section class="slide" id="features-demo" data-part="2 주요 기능">
  <p class="kick">2-6 시연</p>
  <h2>시연 영상</h2>
+ <!-- 영상이 준비되면 아래 div 안을 <video src="demo.mp4" controls></video> 로 바꾼다 (INTERACTIONS.md 참고) -->
  <div class="blank"><div><p>[빈칸] 시연 영상이 들어갈 자리</p><p class="small">영상 파일이 준비되면 이곳에 넣습니다 · 편집실 <a href="https://docdall-web.vercel.app/">docdall-web.vercel.app</a></p></div></div>
+ <aside class="notes" data-time="90">
+  <p>그럼 실제 편집실을 시연 영상으로 보여 드리겠습니다.</p>
+  <p>(영상 재생. 영상이 끝나면 다음 파트로 넘어갑니다.)</p>
+ </aside>
 </section>
-</main>
 
-<div class="foot nav"><span id="pg">1 / 1</span><button id="prev" aria-label="이전 장">↑</button><button id="next" aria-label="다음 장">↓</button></div>
+<!--
+  ════════════════════════════════════════════════════════════
+  3~5부는 틀만 있습니다. 내용을 채운 장은 section의 class에서 "todo"를 지우세요.
+  (todo가 붙은 장은 오른쪽 위에 '작성 예정' 표시가 보이고, 목표 시간 0초로 잡혀 있습니다)
+  - .slot 은 내용이 들어갈 자리. <b>는 자리 이름, <span>은 무엇을 넣을지 메모
+  ════════════════════════════════════════════════════════════
+-->
 
+<!-- ═══ Part 3 ═══ -->
+<section class="slide part" id="arch" data-no="03" data-part="3 아키텍처">
+ <p class="kick">Part 3</p>
+ <h2>아키텍처</h2>
+ <p class="lead">[작성 예정] 파트 한 줄 소개</p>
+ <aside class="notes" data-time="10">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<section class="slide todo" id="arch-overview" data-part="3 아키텍처">
+ <p class="kick">3-1 전체 구조</p>
+ <h2>[작성 예정] 아키텍처 한 줄 요약 제목</h2>
+ <div class="slot tall"><b>시스템 구성도</b><span>작가 화면 · 서버 · AI(편집자/독자) · 저장소 사이의 흐름을 한 장 도식으로</span></div>
+ <aside class="notes" data-time="0">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<section class="slide todo" id="arch-detail" data-part="3 아키텍처">
+ <p class="kick">3-2 세부 구성</p>
+ <h2>[작성 예정] 세부 구성 제목</h2>
+ <div class="grid c3">
+  <div class="slot"><b>항목 1</b><span>예: 기술 스택</span></div>
+  <div class="slot"><b>항목 2</b><span>예: AI 판정 → 코드 규칙 처리 흐름</span></div>
+  <div class="slot"><b>항목 3</b><span>예: 데이터 저장·배포</span></div>
+ </div>
+ <aside class="notes" data-time="0">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<!-- ═══ Part 4 ═══ -->
+<section class="slide part" id="feedback" data-no="04" data-part="4 유저 피드백">
+ <p class="kick">Part 4</p>
+ <h2>유저 피드백</h2>
+ <p class="lead">[작성 예정] 파트 한 줄 소개</p>
+ <aside class="notes" data-time="10">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<section class="slide todo" id="feedback-method" data-part="4 유저 피드백">
+ <p class="kick">4-1 테스트 개요</p>
+ <h2>[작성 예정] 누구에게, 어떻게 써 보게 했나</h2>
+ <div class="grid c3">
+  <div class="slot"><b>참여자</b><span>인원 · 어떤 사람(타겟과의 일치)</span></div>
+  <div class="slot"><b>방법</b><span>과제 · 기간 · 관찰/인터뷰/설문</span></div>
+  <div class="slot"><b>본 지표</b><span>예: 기획서 완성률 · 첫 원고 작성 여부 · 만족도</span></div>
+ </div>
+ <aside class="notes" data-time="0">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<section class="slide todo" id="feedback-findings" data-part="4 유저 피드백">
+ <p class="kick">4-2 주요 피드백과 반영</p>
+ <h2>[작성 예정] 피드백 핵심 한 줄</h2>
+ <div class="grid c2">
+  <div class="slot tall"><b>사용자 목소리</b><span>인용 2~3개 (좋았던 점 / 아쉬웠던 점)</span></div>
+  <div class="slot tall"><b>바꾼 것</b><span>피드백 → 어떤 기능·문구를 고쳤나 (전/후)</span></div>
+ </div>
+ <aside class="notes" data-time="0">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<!-- ═══ Part 5 ═══ -->
+<section class="slide part" id="outcome" data-no="05" data-part="5 기대효과 · Lesson Learned">
+ <p class="kick">Part 5</p>
+ <h2>기대효과 및 Lesson Learned</h2>
+ <p class="lead">[작성 예정] 파트 한 줄 소개</p>
+ <aside class="notes" data-time="10">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<section class="slide todo" id="outcome-effect" data-part="5 기대효과 · Lesson Learned">
+ <p class="kick">5-1 기대효과</p>
+ <h2>[작성 예정] 기대효과 한 줄 요약</h2>
+ <div class="grid c3">
+  <div class="slot"><b>작가에게</b><span>예: 첫 책 기획서 완성까지의 시간·막막함</span></div>
+  <div class="slot"><b>출판·창작 생태계에</b><span>예: 새로운 저자 유입</span></div>
+  <div class="slot"><b>비즈니스로서</b><span>예: 수익 모델 · 확장 방향</span></div>
+ </div>
+ <aside class="notes" data-time="0">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<section class="slide todo" id="outcome-lessons" data-part="5 기대효과 · Lesson Learned">
+ <p class="kick">5-2 Lesson Learned</p>
+ <h2>[작성 예정] 배운 점 한 줄 요약</h2>
+ <div class="grid c3">
+  <div class="slot"><b>배운 점 1</b><span>예: AI에게 맡길 것과 사람이 할 것을 나누는 기준</span></div>
+  <div class="slot"><b>배운 점 2</b><span>예: 프롬프트보다 규칙(코드)으로 통제해야 했던 것</span></div>
+  <div class="slot"><b>배운 점 3</b><span>예: 다음에 다르게 할 것</span></div>
+ </div>
+ <aside class="notes" data-time="0">
+  <p>(대본 작성 예정)</p>
+ </aside>
+</section>
+
+<!-- ═══ 마무리 ═══ -->
+<section class="slide cover" id="closing" data-part="">
+ <p class="kick">11조 박성규, 박채원, 서은아, 신정원</p>
+ <h1>감사합니다</h1>
+ <p class="motto">AI는 대신 쓰지 않는다.<br><em>질문을 던지고, 작가가 쓴다.</em></p>
+ <p class="small"><a href="https://docdall-web.vercel.app/">docdall-web.vercel.app</a> · 질의응답</p>
+ <aside class="notes" data-time="10">
+  <p>이상으로 11조 닥달 발표를 마치겠습니다. 감사합니다. 질문 받겠습니다.</p>
+ </aside>
+</section>
+
+</div><!-- /.stage -->
+
+<script src="deck.js"></script>
 <script>
+/* 2-3 인터뷰 루브릭: 탭을 누르거나, 이 장에서 숫자 키 1~6을 누르면 기준이 바뀐다.
+   Deck.share로 청중 화면·발표자 창이 같은 탭을 보여 준다. */
 {
 const R=[
  ['소재','언제·어디서·무슨 일이 잡히는, 작가만의 장면이 하나 이상','회사 다니면서 힘들었던 경험이 많아요','퇴사 전날 밤 서랍에서 입사 첫날 적은 ‘버티자’ 메모를 발견했어요'],
@@ -324,27 +437,21 @@ const R=[
  ['차별점','비슷한 주제의 책과 무엇이 다른지 아는 범위에서 말한다','다른 책보다 더 진솔해요','이직 책은 대부분 성공담인데, 이 책은 남기로 하기까지의 과정을 다뤄요'],
  ['저자의 고유성','다른 사람은 겪지 못한 장면·경험·관점이 하나 이상','저도 회사 생활을 오래 했으니까요','10년간 퇴사자 면담을 하며, 마지막 날 하는 말을 수첩에 적어 왔어요']];
 const tabs=document.getElementById('tabs'),rub=document.getElementById('rub');
-tabs.innerHTML=R.map((r,i)=>`<button role="tab" id="t${i}" aria-selected="${i===0}">${r[0]}</button>`).join('');
-const show=i=>{const r=R[i];
+tabs.innerHTML=R.map((r,i)=>`<button role="tab" id="t${i}" aria-selected="${i===0}"><span class="k">${i+1}</span>${r[0]}</button>`).join('');
+let at=-1;
+const show=(i,silent)=>{if(i===at)return;at=i;const r=R[i];
  tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',i===j));
  rub.innerHTML=`<p class="cond"><span class="tag">‘선명’의 조건</span> ${r[1]}</p>
  <div class="ans weak"><span class="tag h">약한 답 · 다듬는 중</span><p class="q">“${r[2]}”</p></div>
- <div class="ans clear"><span class="tag">선명한 답</span><p class="q">“${r[3]}”</p></div>`};
-tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.id.slice(1))});
-tabs.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.stopPropagation();e.preventDefault();
- const cur=[...tabs.children].findIndex(b=>b.getAttribute('aria-selected')==='true');const n=(cur+(e.key==='ArrowRight'?1:-1)+R.length)%R.length;show(n);tabs.children[n].focus()});
-show(0);
-
-const S=[...document.querySelectorAll('.slide')],pg=document.getElementById('pg'),links=document.querySelectorAll('.top a');
-let cur=0;
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');cur=S.indexOf(e.target);pg.textContent=`${cur+1} / ${S.length}`;
- links.forEach(a=>a.classList.toggle('on',a.dataset.p===e.target.dataset.p))}})},{threshold:.5});
-S.forEach(s=>io.observe(s));
-const go=d=>{const n=Math.max(0,Math.min(S.length-1,cur+d));S[n].scrollIntoView({block:'start'});cur=n};
-document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
- if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}
- else if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
+ <div class="ans clear"><span class="tag">선명한 답</span><p class="q">“${r[3]}”</p></div>`;
+ if(!silent)Deck.share('rubric',i)};
+Deck.onShare('rubric',i=>show(i,true));
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(+b.id.slice(1));b.blur()});
+tabs.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();
+ const n=(at+(e.key==='ArrowRight'?1:-1)+R.length)%R.length;show(n);tabs.children[n].focus()});
+addEventListener('keydown',e=>{if(Deck.mode==='embed'||Deck.current.id!=='features-rubric')return;
+ const n=+e.key;if(n>=1&&n<=R.length)show(n-1)});
+show(0,true);
 }
 </script>
 </body>
