@@ -20,10 +20,36 @@
  --serif:"Noto Serif KR",serif;                  /* 제목 */
  --sans:"IBM Plex Sans KR",system-ui,sans-serif; /* 본문 */
  --ease:cubic-bezier(.2,.7,.2,1);
- --radius:18px}
+ --radius:18px;
+ --tab-on:#06100D;                   /* 선택된 탭 글자 */
+ --grid-line:rgb(255 255 255/.025);  /* 바탕 격자 */
+ --numeral:rgb(143 211 193/.16);     /* 파트 표지 윤곽 숫자 */
+ --shadow:rgb(0 0 0/.45);
+ --letterbox:#050707}                /* 화면 비율이 안 맞을 때 남는 여백 */
+
+/* ── 라이트 테마: L 키로 전환 (발표자 창 UI는 늘 다크) ──
+   변수만 바꾸고, 1-3 도식 색은 아래 ‘도식 라이트 색’에서 덮어쓴다 */
+html[data-theme=light]:not([data-mode=presenter]){
+ --bg:#F5F6F2;--card:#FFFFFF;--card-hi:rgb(0 0 0/0);
+ --line:rgb(20 30 26/.10);--line-strong:rgb(20 30 26/.18);
+ --ink:#1A1F1C;--sub:#4C5650;--mute:#7A847E;
+ --g:#2E6B60;--gs:rgb(46 107 96/.08);--g-line:rgb(46 107 96/.35);
+ --o:#B4541A;--os:rgb(180 84 26/.08);--o-line:rgb(180 84 26/.38);
+ --tab-on:#FFFFFF;--grid-line:rgb(20 30 26/.035);--numeral:rgb(46 107 96/.16);
+ --shadow:rgb(20 30 26/.10);--letterbox:#DADFDA}
+/* 도식 라이트 색: SVG 속성 색을 CSS로 덮어쓴다 */
+html[data-theme=light] .fig [fill="#12302A"]{fill:#E3EEEA}
+html[data-theme=light] .fig [stroke="#8FD3C1"]{stroke:#2E6B60}
+html[data-theme=light] .fig [fill="#8FD3C1"]{fill:#2E6B60}
+html[data-theme=light] .fig [fill="#2A1C13"]{fill:#F7E8DE}
+html[data-theme=light] .fig [stroke="#F2A46B"]{stroke:#B4541A}
+html[data-theme=light] .fig [fill="#F2A46B"]{fill:#B4541A}
+html[data-theme=light] .fig [fill="#121917"]{fill:#FFFFFF}
+html[data-theme=light] .fig [fill="#EDF0EB"]{fill:#1E2320}
+html[data-theme=light] .fig [fill="#A9B3AD"]{fill:#4F5953}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:#050707;color:var(--ink);font:28px/1.55 var(--sans);word-break:keep-all;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--letterbox);color:var(--ink);font:28px/1.55 var(--sans);word-break:keep-all;overflow:hidden;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.22;text-wrap:balance;margin:0;color:var(--ink)}
 h2{font-size:60px;letter-spacing:-.01em}h3{font-size:30px;line-height:1.35}
 p{margin:0}
@@ -38,7 +64,7 @@ b,strong{color:var(--ink)}
   var(--bg)}
 /* 아주 옅은 격자: 화면에 깊이를 준다 */
 .stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
- background-image:linear-gradient(rgb(255 255 255/.025) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.025) 1px,transparent 1px);
+ background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
  background-size:96px 96px;mask-image:radial-gradient(1200px 800px at 70% 30%,#000 20%,transparent 75%)}
 .slide{position:absolute;inset:0;padding:110px 128px 120px;display:flex;flex-direction:column;justify-content:center;gap:40px;opacity:0;visibility:hidden;transition:opacity .45s var(--ease),visibility 0s linear .45s}
 .slide.active{opacity:1;visibility:visible;transition:opacity .45s var(--ease)}
@@ -128,7 +154,7 @@ svg .f:not(.on){transform:none}
 .part .kick::before{background:var(--o)}
 .part h2{font-size:132px;letter-spacing:-.02em}
 .part .lead{font-size:36px}
-.part::after{content:attr(data-no);position:absolute;right:90px;bottom:-90px;font:600 620px/1 var(--display);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px rgb(143 211 193/.16);pointer-events:none}
+.part::after{content:attr(data-no);position:absolute;right:90px;bottom:-90px;font:600 620px/1 var(--display);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--numeral);pointer-events:none}
 
 /* 표 */
 table{width:100%;border-collapse:separate;border-spacing:0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
@@ -172,7 +198,7 @@ tr.us.on td{background:var(--gs);color:var(--ink);font-weight:600}tr.us.on td:fi
 .pmap .box{padding:14px 22px}
 .pmap .box h3{margin:2px 0;font-size:26px}
 .pmap .box .small{font-size:20px}
-.doc{border:1px solid var(--line-strong);border-radius:14px;padding:24px 34px;box-shadow:0 30px 80px rgb(0 0 0/.45),0 0 0 1px rgb(143 211 193/.06)}
+.doc{border:1px solid var(--line-strong);border-radius:14px;padding:24px 34px;box-shadow:0 30px 80px var(--shadow),0 0 0 1px rgb(143 211 193/.06)}
 .doc-h{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--ink);border-bottom:2px solid var(--g);padding-bottom:10px;margin-bottom:4px}
 .doc .row{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:22px;transition:opacity .5s var(--ease)}
 .doc .row b{color:var(--g)}
@@ -184,8 +210,8 @@ tr.us.on td{background:var(--gs);color:var(--ink);font-weight:600}tr.us.on td:fi
 .tabs{display:flex;flex-wrap:wrap;gap:12px}
 .tabs button{font:inherit;font-size:24px;padding:10px 26px;border-radius:99px;border:1px solid var(--line-strong);color:var(--sub);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
 .tabs button .k{font-size:16px;color:var(--mute);margin-right:10px;font-variant-numeric:tabular-nums}
-.tabs button[aria-selected=true]{background:var(--g);border-color:var(--g);color:#06100D;font-weight:600}
-.tabs button[aria-selected=true] .k{color:rgb(6 16 13/.6)}
+.tabs button[aria-selected=true]{background:var(--g);border-color:var(--g);color:var(--tab-on);font-weight:600}
+.tabs button[aria-selected=true] .k{color:inherit;opacity:.65}
 .tabs button:focus-visible{outline:3px solid var(--o);outline-offset:3px}
 .rub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .rub .cond{grid-column:1/-1;font-size:27px;color:var(--sub)}
@@ -230,7 +256,7 @@ tr.us.on td{background:var(--gs);color:var(--ink);font-weight:600}tr.us.on td:fi
 @media print{.slide.todo::after{display:none}}
 
 /* ── 발표자 모드 ───────────────────────── */
-html[data-mode=presenter] body{background:#080B0A;color:var(--ink);font-size:16px;overflow:hidden}
+html[data-mode=presenter] body{background:#080B0A;--letterbox:#080B0A;color:var(--ink);font-size:16px;overflow:hidden}
 html[data-mode=presenter] .stage,html[data-mode=presenter] .chrome{display:none}
 .pv{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:14px;font-family:var(--sans)}
 .pv header,.pv footer{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}

@@ -106,9 +106,23 @@
   /* 공유 상태: 슬라이드 안 인터랙션(예: 루브릭 탭)이 다른 창에도 똑같이 보이게 */
   function applyShare(key, value) {
     if (key === 'black') root.classList.toggle('black', !!value);
+    if (key === 'theme') setTheme(value, false);
     (shareFns[key] || []).forEach(fn => fn(value));
   }
   const share = (key, value) => send({ type: 'share', key, value });
+
+  /* ── 테마: 다크(기본) / 라이트 ───────────────────
+     L 키(또는 발표자 창의 버튼)로 바꾼다. 브라우저에 기억되고(localStorage),
+     주소에 ?theme=light 를 붙이면 그 테마로 시작한다. 다른 창에도 함께 반영된다. */
+  const THEME_KEY = 'docdall-theme';
+  function setTheme(t, save = true) {
+    t = t === 'light' ? 'light' : 'dark';
+    root.dataset.theme = t;
+    if (save) { try { localStorage.setItem(THEME_KEY, t); } catch {} }
+    document.dispatchEvent(new CustomEvent('deck:theme', { detail: t }));
+  }
+  const toggleTheme = () => { const t = root.dataset.theme === 'light' ? 'dark' : 'light'; setTheme(t); share('theme', t); return t; };
+  { let t0 = q.get('theme'); if (!t0) { try { t0 = localStorage.getItem(THEME_KEY); } catch {} } setTheme(t0 || 'dark', false); }
 
   /* ── 화면 맞춤 ─────────────────────────────── */
   const fit = () => stage.style.setProperty('--s', Math.min(innerWidth / W, innerHeight / H));
@@ -125,6 +139,7 @@
     else if (k === 'Home') go(0);
     else if (k === 'End') go(last, 'end');
     else if (k === 'f' || k === 'F') toggleFull();
+    else if (k === 'l' || k === 'L') { const t = toggleTheme(); if (MODE === 'deck') say(t === 'light' ? '라이트 모드' : '다크 모드', 1200); }
     else if (k === 'b' || k === 'B' || k === '.') { const v = !root.classList.contains('black'); applyShare('black', v); share('black', v); }
     else if ((k === 'p' || k === 'P') && MODE === 'deck') openPresenter();
     else return;
@@ -166,7 +181,7 @@
   cur = -1; // 첫 render가 반드시 일어나도록
   go(n0, f0, { silent: true, force: true });
 
-  if (MODE === 'deck') setTimeout(() => say('→ 다음 · ← 이전 · P 발표자 모드 · F 전체 화면 · B 화면 가리기'), 600);
+  if (MODE === 'deck') setTimeout(() => say('→ 다음 · ← 이전 · P 발표자 모드 · F 전체 화면 · B 화면 가리기 · L 다크/라이트'), 600);
   if (MODE === 'presenter') buildPresenter();
   if (MODE === 'presenter' && !window.opener) send({ type: 'hello' });
 
@@ -185,6 +200,7 @@
         <button class="primary" id="pvStart">시작</button>
         <button id="pvReset" title="R">타이머 초기화</button>
         <button id="pvFont" title="대본 글자 크기">가 ±</button>
+        <button id="pvTheme" title="L: 청중 화면 다크/라이트 전환"></button>
       </header>
       <div class="frame cur"><iframe id="pvCur" title="현재 화면"></iframe></div>
       <div class="side">
@@ -198,7 +214,7 @@
       <footer>
         <button id="pvPrev">← 이전</button><button class="primary" id="pvNextBtn">다음 →</button>
         <span class="where" id="pvWhere"></span>
-        <span><kbd>←</kbd><kbd>→</kbd> 넘기기 · <kbd>T</kbd> 타이머 · <kbd>R</kbd> 초기화 · <kbd>B</kbd> 청중 화면 가리기 · <kbd>F</kbd> 전체 화면</span>
+        <span><kbd>←</kbd><kbd>→</kbd> 넘기기 · <kbd>T</kbd> 타이머 · <kbd>R</kbd> 초기화 · <kbd>B</kbd> 청중 화면 가리기 · <kbd>L</kbd> 다크/라이트 · <kbd>F</kbd> 전체 화면</span>
       </footer>`;
     document.body.append(pv);
     const $ = id => pv.querySelector('#' + id);
@@ -257,6 +273,11 @@
     const applyFont = () => pv.style.setProperty('--nf', nf + 'px');
     $('pvFont').onclick = () => { nf = nf >= 32 ? 18 : nf + 2; localStorage.setItem('docdall-notes-font', nf); applyFont(); };
     applyFont();
+    const themeBtn = $('pvTheme');
+    const themeLabel = () => { themeBtn.textContent = root.dataset.theme === 'light' ? '☀ 라이트' : '☾ 다크'; };
+    themeBtn.onclick = () => toggleTheme();
+    document.addEventListener('deck:theme', themeLabel);
+    themeLabel();
     addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 't' || e.key === 'T') setRun(!running);
