@@ -11,7 +11,7 @@ const SCHEDULE = require("../public/schedule.js");
 const overLimit = makeLimiter(Number(process.env.DOCDALL_TELEGRAM_CHAT_RATE_PER_HOUR || 60));
 const PENDING_TTL_MS = 60 * 60 * 1000;
 const ROLE_NAME = { editor: "편집자", fan: "독자" };
-const HELP = "Docdall에서 책을 열고 ‘텔레그램 연결하기’를 누르면 연결 코드가 나와요. 그 화면의 ‘텔레그램 봇 열기’를 누르거나 /start 연결코드 를 보내 주세요.";
+const HELP = "Docdall에서 책을 열고 ‘텔레그램 연결하기’를 누르면 연결 코드가 나와요. 그 화면의 ‘텔레그램 봇 열기’를 누르거나 /start 연결코드 를 보내 주세요. 여러 책을 연결했다면 /books 로 책을 바꿀 수 있어요.";
 
 function secretOk(req) {
   const expected = process.env.TELEGRAM_WEBHOOK_SECRET || "";
@@ -50,6 +50,30 @@ async function onApprove(chatId, callbackId, code, updateId) {
   await answerCallback(callbackId, result.ok ? "연결됐어요" : result.code === "connection_code_expired" ? "연결 코드가 만료됐어요" : "이미 처리됐거나 잘못된 코드예요");
   if (!result.ok) return sendTelegram(chatId, result.code === "connection_code_expired" ? "연결 코드가 만료됐어요. Docdall에서 새 코드를 받아 주세요." : "이 연결 요청은 이미 처리됐거나 잘못된 코드예요.");
   return sendTelegram(chatId, "연결이 완료됐어요. 지금은 편집자와 대화 중이에요.\n· /fan 을 보내면 이 책의 핵심 독자와 대화해요.\n· /editor 로 다시 편집자에게 돌아와요.\n· “일정 보여줘”, “3일 미뤄 줘”처럼 말하면 집필 일정을 확인·조정할 수 있어요.");
+}
+
+async function onBooks(chatId) {
+  const books = await store.booksForChat(chatId);
+  if (!books.length) return sendTelegram(chatId, "아직 연결된 책이 없어요. " + HELP);
+  const buttons = [];
+  for (const item of books) {
+    const state = await store.bookState(item.active.session_id, item.active.book_id);
+    const title = state && (state.title || state.authorName) || `책 ${item.active.book_id.slice(0, 8)}`;
+    buttons.push([{ text: (item.active.role === "fan" ? "독자 · " : "편집자 · ") + title, callback_data: "docdall:book:" + item.active.book_id }]);
+  }
+  return sendTelegram(chatId, "연결된 책을 골라 주세요. 선택한 책의 편집자·독자 대화가 이어집니다.", { reply_markup: { inline_keyboard: buttons } });
+}
+
+async function onBookSelect(chatId, callbackId, bookId, updateId) {
+  const ctx = await store.bookForChat(chatId, bookId);
+  if (!ctx) { await answerCallback(callbackId, "연결된 책을 찾지 못했어요"); return sendTelegram(chatId, "이 대화방에 연결된 책이 아니에요. /books 로 다시 선택해 주세요."); }
+  const editor = ctx.byRole.editor || ctx.active;
+  const moved = await store.touch(editor, updateId);
+  if (moved.stale) return;
+  const state = await store.bookState(editor.session_id, editor.book_id);
+  const title = state && (state.title || state.authorName) || `책 ${editor.book_id.slice(0, 8)}`;
+  await answerCallback(callbackId, "책을 바꿨어요");
+  return sendTelegram(chatId, `「${title}」로 전환했어요. 지금은 편집자와 대화 중이에요.\n· /fan 을 보내면 이 책의 독자와 대화해요.\n· /editor 로 다시 편집자에게 돌아와요.`);
 }
 
 async function onSwitch(chatId, ctx, role, updateId) {
@@ -109,12 +133,15 @@ module.exports = async function handler(req, res) {
 
     const approve = callback && typeof callback.data === "string" && callback.data.match(/^docdall:approve:([A-Fa-f0-9]{8})$/);
     if (approve) { await onApprove(chatId, callback.id, approve[1], update.update_id); return send(res, 200, { ok: true, handled: "approve" }); }
+    const bookPick = callback && typeof callback.data === "string" && callback.data.match(/^docdall:book:([A-Za-z0-9_-]{1,40})$/);
+    if (bookPick) { await onBookSelect(chatId, callback.id, bookPick[1], update.update_id); return send(res, 200, { ok: true, handled: "book_select" }); }
     if (callback) { await answerCallback(callback.id, ""); return send(res, 200, { ok: true, ignored: "callback" }); }
 
     const text = msg && typeof msg.text === "string" ? msg.text.trim() : "";
     if (!text) return send(res, 200, { ok: true, ignored: "no_text" });
     const start = text.match(/^\/start(?:@\w+)?(?:\s+(\S+))?$/i);
     if (start) { await onStart(chatId, start[1] || ""); return send(res, 200, { ok: true, handled: "start" }); }
+    if (/^\/(?:books|book)(?:@\w+)?$/i.test(text)) { await onBooks(chatId); return send(res, 200, { ok: true, handled: "books" }); }
 
     const ctx = await store.activeForChat(chatId);
     if (!ctx) { await sendTelegram(chatId, "아직 이 대화방은 Docdall 책과 연결되지 않았어요. " + HELP); return send(res, 200, { ok: true, handled: "not_connected" }); }

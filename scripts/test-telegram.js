@@ -157,6 +157,15 @@ async function check(name, fn) {
     await say(222, "/start " + r.body.connectionCode); await tap(222, "docdall:approve:" + r.body.connectionCode);
     assert.strictEqual(db.telegram_connections.filter(x => x.chat_id === "222").length, 2);
   });
+  await check("한 대화방에 여러 책 연결 + /books로 책별 편집자·독자 전환", async () => {
+    db.snapshots.push({ session_id: A, book_id: "bookA2", state: book("책A-두번째", "지수", "2026-12-24") });
+    const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: A, bookId: "bookA2", telegramConsent: CV } });
+    await say(111, "/start " + r.body.connectionCode); await tap(111, "docdall:approve:" + r.body.connectionCode);
+    const pair = db.telegram_connections.filter(x => x.session_id === A && x.book_id === "bookA2");
+    assert.strictEqual(pair.length, 2); assert.ok(pair.every(x => x.chat_id === "111"));
+    await say(111, "/books"); const menu = lastTo(111); assert.ok(menu.reply_markup.inline_keyboard.flat().some(x => x.callback_data === "docdall:book:bookA"));
+    await tap(111, "docdall:book:bookA"); await say(111, "이 책은 어느 책인가요?"); assert.strictEqual(lastTo(111).text, "[EDITOR] 책A 답변");
+  });
   await check("연결 안 된 대화방은 AI를 부르지 않고 안내만", async () => {
     const before = prompts.length; await say(333, "안녕하세요");
     assert.strictEqual(prompts.length, before); assert.match(lastTo(333).text, /연결되지 않았어요/);
@@ -216,7 +225,9 @@ async function check(name, fn) {
     assert.strictEqual(r.status, 200);
     const out = sent.slice(mark);
     const to111 = out.filter(m => m.chat_id === "111"), to222 = out.filter(m => m.chat_id === "222");
-    assert.ok(to111.length === 2 && to111.every(m => m.text.includes("책A") && !m.text.includes("책B")));
+    assert.strictEqual(to111.length, 4);
+    assert.strictEqual(to111.filter(m => m.text.includes("책: 책A\n")).length, 2);
+    assert.strictEqual(to111.filter(m => m.text.includes("책: 책A-두번째\n")).length, 2);
     assert.ok(to222.length === 2 && to222.every(m => m.text.includes("책B") && !m.text.includes("책A")));
     assert.ok(!out.some(m => !["111", "222"].includes(m.chat_id)));
   });

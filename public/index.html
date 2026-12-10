@@ -282,6 +282,7 @@ body[data-open="card"] #card,body[data-open="nav"] #nav{transform:none}
 .pageview{display:flex;flex-direction:column;gap:18px;padding-block:18px 40px}.pageview-head{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--rule);padding-bottom:16px}.pageview-kicker{font-size:12px;letter-spacing:.1em;color:var(--accent);font-weight:600}.pageview-head h1{margin:0;font-size:30px;line-height:1.35}.pageview-head p{margin:0;color:var(--soft);font-size:14px}.pageview-actions{display:flex;gap:8px;flex-wrap:wrap}.pagegate{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:18px;display:flex;flex-direction:column;gap:10px}.pagegate h2{margin:0;font-size:20px}.pagegate p{margin:0;color:var(--soft);font-size:14px}.feedback-section{display:flex;flex-direction:column;gap:8px}.feedback-section h3{margin:0;font-family:var(--f-body);font-size:14px;color:var(--accent)}.reader-feedback{border-top:1px solid var(--rule);padding-top:14px}
 .progress-overview,.ai-status-box{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:16px;display:flex;flex-direction:column;gap:12px}.progress-overview h2,.ai-status-box h2{margin:0;font-size:18px}.progress-overview p,.ai-status-box p{margin:0;color:var(--soft);font-size:13.5px}.progress-overview-list,.ai-status-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.progress-overview-list li,.ai-status-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--rule);padding-top:8px;font-size:14px}.progress-overview-list .state,.ai-status-list .state{color:var(--accent);font-size:13px;text-align:right}.ai-status-list .state[data-s="unknown"]{color:var(--faint)}.ai-status-list .state[data-s="bad"]{color:var(--mark)}
 .publish-box{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:16px;display:flex;flex-direction:column;gap:12px}.publish-box h3{margin:0;font-size:18px}.publish-box p{margin:0;color:var(--soft);font-size:14px;line-height:1.6}.publish-checks{display:grid;gap:7px;margin:0;padding:0;list-style:none}.publish-checks li{font-size:14px}.publish-checks .ready{color:var(--accent)}.publish-format{display:flex;gap:8px;flex-wrap:wrap}.publish-format label{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13px}.publish-format input{margin-right:5px}
+.publish-outline{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}.publish-outline li{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:var(--paper)}.publish-outline-main{min-width:0;display:flex;flex-direction:column;gap:3px}.publish-outline-title{font-size:14px}.publish-outline-note{font-size:12px;color:var(--faint)}.publish-outline-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.publish-status{font-size:12px;border:1px solid var(--rule);border-radius:20px;padding:3px 8px;color:var(--soft);white-space:nowrap}.publish-status[data-s="in_progress"]{color:var(--mark);border-color:var(--mark)}.publish-status[data-s="done"]{color:var(--accent);border-color:var(--accent)}.publish-outline .btn{white-space:nowrap}
 .cover-studio{border-top:1px solid var(--rule);padding-top:14px;display:flex;flex-direction:column;gap:10px}.cover-tabs{display:flex;gap:6px}.cover-tabs button{border:1px solid var(--rule);background:transparent;border-radius:7px;padding:6px 9px;color:var(--soft);cursor:pointer}.cover-tabs button.active{background:var(--ink);color:var(--paper)}.cover-fields{display:grid;gap:8px}.cover-fields label{display:grid;gap:4px;font-size:13px;color:var(--soft)}.cover-fields input,.cover-fields select{border:1px solid var(--rule);border-radius:7px;padding:7px 9px;background:var(--paper);color:var(--ink);font:inherit}.cover-preview{min-height:180px;border-radius:8px;padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#fff;background:linear-gradient(145deg,#334155,#0f172a);box-shadow:0 8px 20px #0002}.cover-preview.warm{background:linear-gradient(145deg,#b45309,#451a03)}.cover-preview.soft{background:linear-gradient(145deg,#64748b,#312e81)}.cover-preview b{font-size:20px;line-height:1.35}.cover-preview small{font-size:12px;opacity:.85}.cover-preview span{font-size:13px}.cover-hint{font-size:12.5px;color:var(--soft)}
 </style>
 
@@ -1617,7 +1618,7 @@ function scheduleBadgeText(item){ if(!item || !item.startDate || !item.dueDate) 
 function tocScheduleTargets(){
   if(!S || S.toc.status !== "chosen" || !Array.isArray(S.toc.chapters)) return [];
   const out = [];
-  S.toc.chapters.forEach(c => { const secs = Array.isArray(c.sections) ? c.sections.filter(s => s && s.title) : []; if(secs.length) secs.forEach(s => out.push({chapterTitle:c.title, title:s.title, ref:s})); else out.push({chapterTitle:"", title:c.title, ref:c}); });
+  S.toc.chapters.forEach(c => { const secs = Array.isArray(c.sections) ? c.sections.filter(s => s && s.title) : []; if(secs.length) secs.forEach(s => out.push({key:"sec:" + s.id, chapterTitle:c.title, title:s.title, ref:s})); else out.push({key:"ch:" + c.title, chapterTitle:"", title:c.title, ref:c}); });
   return out;
 }
 function recalcTocSchedule(startDateStr){
@@ -2345,9 +2346,44 @@ function renderWritePage(m){
   if(!S.locked){ const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[3],"집필","기획서와 목차를 먼저 정하면 각 소제목을 써 내려갈 수 있어요."); pageGate(wrap,"집필을 시작하려면 기획서를 확정해 주세요.","확정한 뒤 일정에서 오늘의 집필을 고르고 원고를 작성할 수 있어요.","기획 대화로 가기",()=>goTab("plan")); m.append(wrap); return; }
   const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[3],"집필","오늘의 소제목을 쓰고, AI 편집자와 독자 페르소나의 반응을 받아 보세요."); renderWrite(wrap); m.append(wrap);
 }
+function openWritingTarget(key){
+  if(!key) return;
+  S.writeNow = key; view = "write"; save(); renderAll(); window.scrollTo(0, 0);
+}
+function publishStatusFor(target){
+  const d = findDraft(target.key), hasBody = !!(d && String(d.body || "").trim());
+  if(target.ref.status === "done") return ["done", "완료"];
+  if(target.ref.status === "in_progress" || hasBody) return ["in_progress", "집필 중"];
+  return ["todo", "미시작"];
+}
+function renderPublishProgress(box){
+  const targets = writingTargets(), done = targets.filter(t => publishStatusFor(t)[0] === "done").length;
+  box.append(el("h3", "", "아직 완료되지 않은 원고가 있어요."), el("p", "", targets.length ? `현재 ${done}/${targets.length}개 목차를 완료했어요. 각 항목에서 바로 글쓰기로 이동할 수 있습니다.` : "아직 정해진 목차가 없어 집필 상태를 보여 드릴 수 없어요."));
+  if(!targets.length) return;
+  const list = el("ol", "publish-outline");
+  targets.forEach((target, i) => {
+    const [state, label] = publishStatusFor(target), row = el("li"), main = el("div", "publish-outline-main"), meta = el("div", "publish-outline-meta");
+    const title = `${i + 1}. ${target.chapterTitle ? target.chapterTitle + " > " : ""}${target.title}`;
+    main.append(el("b", "publish-outline-title", title));
+    if(target.ref.note) main.append(el("span", "publish-outline-note", target.ref.note));
+    const badge = el("span", "publish-status", label); badge.dataset.s = state; meta.append(badge);
+    const go = el("button", "btn soft", state === "done" ? "다시 보기" : "이 부분 쓰기"); go.type = "button"; go.onclick = () => openWritingTarget(target.key); meta.append(go);
+    row.append(main, meta); list.append(row);
+  });
+  box.append(list);
+}
+function renderPublishOptionsPreview(box){
+  const options = el("section", "publish-box");
+  options.append(el("h3", "", "출간 파일 옵션"), el("p", "", "원고가 모두 완료되기 전에도 원하는 출간 형식을 미리 선택할 수 있어요. 파일 만들기 버튼은 모든 원고를 완료하면 활성화됩니다."));
+  const fmt = el("div", "publish-format"), note = el("p", "cover-hint");
+  const descriptions = {pdf:"일반 PDF · A5 판형으로 인쇄하거나 검토할 수 있어요.", amazon:"Amazon용 PDF · 6×9인치 판형을 기준으로 준비해요.", epub:"EPUB · 화면 크기에 맞춰 글이 다시 배치되는 전자책 형식이에요."};
+  const update = () => { note.textContent = descriptions[S.publication.format] || descriptions.pdf; };
+  [["pdf", "일반 PDF"], ["amazon", "Amazon용 PDF"], ["epub", "EPUB"]].forEach(([value, label]) => { const item = el("label"), radio = el("input"); radio.type = "radio"; radio.name = "publishFormatPreview"; radio.value = value; radio.checked = (S.publication && S.publication.format || "pdf") === value; radio.onchange = () => { S.publication.format = value; save(); update(); }; item.append(radio, document.createTextNode(label)); fmt.append(item); });
+  update(); options.append(fmt, note); box.append(options);
+}
 function renderPublishPage(m){
   if(!S.locked){ const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[4],"출간","원고를 완성한 뒤 표지와 출간용 파일을 준비해요."); pageGate(wrap,"아직 출간 단계가 아니에요.","기획서를 확정하고 원고를 모두 완료하면 출간 준비를 시작할 수 있어요.","집필로 가기",()=>goTab("write")); m.append(wrap); return; }
-  if(!allWritingDone()){ const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[4],"출간","원고를 완성한 뒤 표지와 출간용 파일을 준비해요."); pageGate(wrap,"아직 완료되지 않은 원고가 있어요.","모든 소제목을 완료하면 출간 준비를 시작할 수 있어요.","집필로 가기",()=>goTab("write")); m.append(wrap); return; }
+  if(!allWritingDone()){ const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[4],"출간","원고를 완성한 뒤 표지와 출간용 파일을 준비해요."); const progress=el("section","publish-box"); renderPublishProgress(progress); wrap.append(progress); const back=el("button","btn","집필 화면으로"); back.type="button"; back.onclick=()=>goTab("write"); wrap.append(back); renderPublishOptionsPreview(wrap); m.append(wrap); return; }
   const wrap=el("section","pageview"); pageHeader(wrap,APP_TABS[4],"출간","표지와 출간용 파일을 준비해요."); renderPublish(wrap); m.append(wrap);
 }
 function renderMain(){
