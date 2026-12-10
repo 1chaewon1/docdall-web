@@ -308,3 +308,29 @@ html[data-mode=embed] .toast{display:none}
  .chrome,.toast,.blackout,.pv{display:none!important}
  *{animation:none!important;transition:none!important}
 }
+
+/* ── 12/10 수정: 1-2 제공 서비스, 2-1 여섯 단계, 2-2 인터뷰 기준, 2-3 집필~출간 ── */
+.target{width:min(100%,1440px);margin:auto auto 0}
+.offer{width:min(100%,1440px);margin:0 auto auto;display:flex;align-items:center;gap:24px;border:1px solid var(--o-line);border-radius:var(--radius);padding:26px 34px;background:linear-gradient(180deg,var(--os),transparent 80%),var(--card)}
+.offer .tag{flex:none}
+.offer p{margin:0;font-size:28px;color:var(--sub)}.offer b{font-family:var(--serif);color:var(--ink);margin-right:14px}
+.steps.s6,.grp.s6{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.steps.s6 .step{padding:26px 22px;min-height:340px}
+.steps.s6 .step h3{font-size:27px}.steps.s6 .step p{font-size:21px}
+.crit{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.crit li{font-family:var(--serif);font-weight:700;font-size:44px;line-height:1.2;color:var(--ink);text-align:center;border:1px solid var(--g-line);border-radius:16px;padding:22px 8px;background:linear-gradient(180deg,var(--gs),transparent 85%),var(--card);word-break:keep-all}
+.crit li span{display:block;font-family:var(--display);font-size:20px;color:var(--g);margin-bottom:6px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rules h3{font-size:26px;margin:4px 0}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.ex .cond{grid-column:1/-1;font-size:23px;color:var(--sub);margin:0}
+.ex .ans{padding:18px 26px}.ex .ans .q{font-size:25px;margin:8px 0 0}
+.wcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.wcols .box{padding:22px 24px}.wcols h3{font-size:30px;margin:6px 0 2px}
+.wcols .fb{font-size:20px;padding-left:22px}.wcols .fb li{margin:8px 0}
+#features-write .lead.em{border:1px solid transparent;border-radius:14px;padding:12px 20px;font-size:27px;max-width:none}
+.steps.s6 .step h3{word-break:keep-all}
+#features-rubric{gap:30px}
+#features-rubric .lead{font-size:26px}
+#features-rubric .crit li{font-size:40px;padding:16px 8px}
+#features-rubric .rules .box{padding:16px 22px}
