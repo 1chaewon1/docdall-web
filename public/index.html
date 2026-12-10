@@ -158,6 +158,21 @@ main{max-width:var(--col);margin:0 auto;display:flex;flex-direction:column}
 .writer{display:flex;flex-direction:column;gap:14px;padding-block:20px 0}
 .writer>.btn{align-self:flex-start}
 .writer .aim{border-left:2px solid var(--accent);padding-left:14px;display:flex;flex-direction:column;gap:2px}
+.write-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:16px;align-items:start}
+.write-main,.write-reactions{display:flex;flex-direction:column;gap:14px;min-width:0}
+.write-reactions{position:sticky;top:14px}
+.reaction-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.reaction-head h2{margin:0;font-family:var(--f-display);font-size:18px}
+.reaction-head p{margin:3px 0 0;color:var(--faint);font-size:12.5px}
+.reaction-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.reaction-tabs button{border:1px solid var(--rule);border-radius:20px;padding:6px 10px;background:var(--paper);color:var(--soft);font:inherit;font-size:12.5px;cursor:pointer}
+.reaction-tabs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-wash);color:var(--ink)}
+.reaction-empty{border:1px dashed var(--rule);border-radius:12px;padding:18px;color:var(--soft);font-size:14px;line-height:1.65}
+.reaction-empty p{margin:0 0 10px}
+.review-history{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--faint)}
+.review-history select{border:1px solid var(--rule);border-radius:8px;padding:6px 8px;background:var(--paper);color:var(--ink);font:inherit}
+.review-stale{border-left:2px solid var(--mark);padding-left:10px;color:var(--mark);font-size:13px}
+@media (max-width:760px){.write-grid{grid-template-columns:1fr}.write-reactions{position:static}}
 .writer textarea{width:100%;min-height:50vh;resize:vertical;border:1px solid var(--rule);border-radius:12px;padding:16px 18px;background:var(--sheet);color:var(--ink);font:inherit;font-size:16.5px;line-height:1.9}
 .writer textarea:focus{border-color:var(--accent)}
 .writebar{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--rule);padding-block:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -416,6 +431,17 @@ function normalizeToc(toc){
   out.candidates = Array.isArray(out.candidates) ? out.candidates.map(c => Object.assign({}, c, {chapters:Array.isArray(c.chapters) ? c.chapters.map(normalizeChapter).filter(x => x.title) : []})) : [];
   return out;
 }
+function normalizeReviewHistory(d){
+  if(!d || typeof d !== "object") return d;
+  const old = d.review && d.review.result ? d.review : null;
+  let list = Array.isArray(d.reviews) ? d.reviews.filter(x => x && x.result) : [];
+  if(!list.length && old) list = [Object.assign({}, old, {revision:Number(old.revision) || 1})];
+  list = list.map((x, i) => Object.assign({}, x, {revision:Number(x.revision) || i + 1, at:Number(x.at) || Date.now(), base:typeof x.base === "string" ? x.base : "", reader:String(x.reader || "")})).slice(-10);
+  d.reviews = list;
+  d.revision = Math.max(Number(d.revision) || 0, list.reduce((n, x) => Math.max(n, x.revision), 0));
+  d.review = list[list.length - 1] || null;
+  return d;
+}
 function loadDB(){
   try{
     const r = localStorage.getItem(STORE_KEY); if(!r) return;
@@ -424,6 +450,7 @@ function loadDB(){
       DB.books = o.books.map(b => { const f = freshBook(); const m = Object.assign(f, b); m.legacy = !b.flowV;
         DIMS.forEach(d => m.dims[d.key] = Object.assign(f.dims[d.key], (b.dims||{})[d.key]||{}));
         m.persona = Object.assign(freshBook().persona, b.persona||{}); m.toc = normalizeToc(b.toc); m.titles = Object.assign(freshBook().titles, b.titles||{}); m.structure = Object.assign(freshBook().structure, b.structure||{}); m.style = Object.assign(freshBook().style, b.style||{}); m.write = Object.assign(freshBook().write, b.write||{});
+        m.drafts = (Array.isArray(m.drafts) ? m.drafts : []).map(normalizeReviewHistory);
         m.log = (m.log||[]).filter(x => x.who !== "sys"); return m; });
       DB.active = o.active; DB.guideDone = !!o.guideDone; DB.authorName = o.guideDone ? (o.authorName || "") : "";
     }
@@ -1814,8 +1841,16 @@ function renderWrite(m){
   ta.onkeydown = e => { if((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "s"){ e.preventDefault(); saveDraft(ch); } };
   const companion = el("div", "companion"); companion.id = "writeCompanion";
   const panel = el("div", "proof"); panel.id = "proofPanel";
+  const grid = el("div", "write-grid"), main = el("div", "write-main"), reactions = el("aside", "write-reactions");
+  const reactionHead = el("div", "reaction-head"), reactionTitle = el("div"); reactionTitle.append(el("h2", "", "반응 보기"), el("p", "", "편집자와 독자의 반응을 나눠서 확인해요.")); reactionHead.append(reactionTitle);
+  const tabs = el("div", "reaction-tabs");
+  [["editor", "편집자"], ["fan", reader ? reader.name + " 독자" : "독자"], ["all", "모두 보기"]].forEach(([key, label]) => { const b = el("button", "", label); b.type = "button"; b.dataset.filter = key; b.setAttribute("aria-pressed", String(reactionFilter === key)); b.onclick = () => setReactionFilter(key); tabs.append(b); });
+  const empty = el("div", "reaction-empty"); empty.id = "reactionEmpty"; empty.hidden = true; empty.append(el("p", "", `원고를 ${REVIEW_MIN}자 이상 저장하면 편집자와 독자의 반응을 받을 수 있어요.`)); const emptyButton = el("button", "btn soft", "AI 피드백 받기"); emptyButton.id = "reactionRun"; emptyButton.type = "button"; emptyButton.onclick = () => requestReview(ch); empty.append(emptyButton);
   const opinion = el("div", "proof"); opinion.id = "reviewPanel";
-  box.append(ta, companion, panel, opinion, bar, el("p", "fine", `쓰는 동안에는 이 브라우저에 자동으로 보관되고, ‘저장’을 누르면 서버에도 저장돼요. 서버 기록은 처음 동의한 날부터 30일 뒤 삭제되니 원고는 따로도 보관해 주세요. ‘피드백 받기’는 ${REVIEW_MIN}자 이상부터 쓸 수 있어요. ‘맞춤법 검사’나 ‘피드백 받기’를 누르면 지금 장의 글(피드백은 기획서 내용도 함께)이 AI 서비스(Anthropic)로 보내져요.`));
+  main.append(ta, companion, panel);
+  reactions.append(reactionHead, tabs, empty, opinion);
+  grid.append(main, reactions);
+  box.append(grid, bar, el("p", "fine", `쓰는 동안에는 이 브라우저에 자동으로 보관되고, ‘저장’을 누르면 서버에도 저장돼요. 서버 기록은 처음 동의한 날부터 30일 뒤 삭제되니 원고는 따로도 보관해 주세요. ‘피드백 받기’는 ${REVIEW_MIN}자 이상부터 쓸 수 있어요. ‘맞춤법 검사’나 ‘피드백 받기’를 누르면 지금 장의 글(피드백은 기획서 내용도 함께)이 AI 서비스(Anthropic)로 보내져요.`));
   m.append(box);
   renderWriteCompanion(ch, curUnit);
   renderProof();
@@ -1963,7 +1998,10 @@ function renderProof(){
 
 /* ================= 글 피드백: 기획서를 기준으로 읽고 의견과 질문만 준다. 원고를 고치거나 대신 쓰지 않는다 ================= */
 const REVIEW_MIN = 200, REVIEW_MAX = 15000, REVIEW_TIER = "fast";
-let review = null; // 진행 중이거나 실패한 요청 {book, chapter, running, error}. 받은 피드백은 draft.review에 이 브라우저에만 둔다
+let review = null, reactionFilter = "all", reviewSelection = "latest"; // 진행 중이거나 실패한 요청
+function setReactionFilter(filter){ reactionFilter = ["editor", "fan", "all"].includes(filter) ? filter : "all"; renderReview(); }
+function reviewHistory(d){ normalizeReviewHistory(d); return d && Array.isArray(d.reviews) ? d.reviews : []; }
+function selectedReview(d){ const list = reviewHistory(d); if(!list.length) return null; if(reviewSelection !== "latest"){ const wanted = list.find(x => String(x.revision) === String(reviewSelection)); if(wanted) return wanted; } return list[list.length - 1]; }
 function reviewContext(ch){
   const L = [], add = (k, v) => { if(v) L.push(`- ${k}: ${v}`); };
   const unit = resolveUnit(ch);
@@ -2029,7 +2067,14 @@ async function runReview(ch){
     const {v} = await callJson(reviewPrompt(context, text), REVIEW_TIER);
     const result = cleanReview(v, text);
     if(!result) job.error = "bad_output";
-    else { d.review = {at:Date.now(), base:text, reader, result}; saveLocal(); track("review_run", {chars:text.length}); }
+    else {
+      normalizeReviewHistory(d);
+      const item = {revision:Number(d.revision) || 1, at:Date.now(), base:text, reader, result};
+      d.reviews = d.reviews.filter(x => x.revision !== item.revision).concat(item).slice(-10);
+      d.review = item;
+      reviewSelection = "latest";
+      saveLocal(); track("review_run", {chars:text.length, revision:item.revision});
+    }
   }catch(e){ job.error = (e && e.code) || "error"; }
   job.running = false;
   renderReview(); renderWriteCompanion(S.writeNow, resolveUnit(S.writeNow)); updateDraftBar(S.writeNow); revealReview();
@@ -2038,7 +2083,8 @@ function revealReview(){ const p = $("reviewPanel"); if(p && !p.hidden) p.scroll
 function renderReview(){
   const p = $("reviewPanel"); if(!p) return;
   const d = findDraft(S.writeNow), job = review && review.book === S.id && review.chapter === S.writeNow ? review : null;
-  const saved = d && d.review, busyNow = job && job.running, error = job && !job.running && job.error;
+  const history = reviewHistory(d), saved = selectedReview(d), busyNow = job && job.running, error = job && !job.running && job.error;
+  const empty = $("reactionEmpty"); if(empty) empty.hidden = !!(saved || busyNow || error);
   p.textContent = ""; p.hidden = !(saved || busyNow || error); if(p.hidden) return;
   const button = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
   const head = el("div", "proof-head"), title = el("b", "", "AI 피드백"), acts = el("span"); head.append(title, acts); p.append(head);
@@ -2051,9 +2097,18 @@ function renderReview(){
   if(!saved) return;
   if(d.reviewHidden){ acts.append(button("지난 피드백 보기", "link", () => { d.reviewHidden = false; saveLocal(); renderReview(); })); return; }
   acts.append(button("닫기", "link", () => { d.reviewHidden = true; if(job) review = null; saveLocal(); renderReview(); }));
+  if(history.length > 1){
+    const historyBox = el("div", "review-history"), label = el("span", "", "버전별 피드백");
+    const select = el("select"); select.setAttribute("aria-label", "피드백 버전 선택");
+    const latestRevision = history[history.length - 1].revision;
+    history.slice().reverse().forEach(x => { const o = el("option", "", `v${x.revision} · ${clock(x.at)}${x.revision === latestRevision ? " · 최신" : ""}`); o.value = String(x.revision); if(x === saved) o.selected = true; select.append(o); });
+    select.onchange = () => { reviewSelection = select.value; renderReview(); };
+    historyBox.append(label, select); p.append(historyBox);
+  }
   const r = saved.result;
-  p.append(el("p", "fine", clock(saved.at) + "에 받은 피드백" + (saved.base !== d.body ? " · 그 뒤로 글이 바뀌었어요." : "")));
-  const section = (name, nodes, cls="") => { if(!nodes.length) return; const s = el("section", "feedback-section" + (cls ? " " + cls : "")); s.append(el("h3", "", name), ...nodes); p.append(s); };
+  p.append(el("p", "fine", `원고 v${saved.revision} · ${clock(saved.at)}에 받은 피드백`));
+  if(saved.base !== d.body) p.append(el("p", "review-stale", "이 피드백을 받은 뒤 원고가 바뀌었어요. 현재 원고 기준으로 새 피드백을 받으려면 저장 후 버튼을 눌러 주세요."));
+  const section = (name, nodes, cls="", kind="editor") => { if(!nodes.length || (reactionFilter === "fan" && kind !== "fan") || (reactionFilter === "editor" && kind !== "editor")) return; const s = el("section", "feedback-section" + (cls ? " " + cls : "")); s.append(el("h3", "", name), ...nodes); p.append(s); };
   const quoted = q => { const b = button("“" + q + "”", "where quote", () => { const ta = $("draftBody"), at = ta ? ta.value.indexOf(q) : -1; if(at < 0) return; ta.focus(); ta.setSelectionRange(at, at + q.length); ta.scrollIntoView({block:"center"}); }); b.title = "글에서 위치 보기"; return b; };
   const item = (...nodes) => { const x = el("div", "item"); x.append(...nodes); return x; };
   section("편집자 피드백 · 기획서에 비춰 보면", r.criteria.map(c => { const row = el("div", "crit"), tag = el("span", "tag", c.reached === "yes" ? "닿았어요" : c.reached === "no" ? "아직이에요" : "조금 닿았어요"); tag.dataset.s = c.reached; row.append(el("b", "", c.name), tag); return item(row, el("p", "", c.comment)); }));
@@ -2062,7 +2117,7 @@ function renderReview(){
     const nodes = [];
     if(r.reader.reaction) nodes.push(el("p", "", r.reader.reaction));
     if(r.reader.questions.length){ const ul = el("ul", "needs"); r.reader.questions.forEach(q => ul.append(el("li", "", q))); nodes.push(ul); }
-    section(`${saved.reader}님이 읽고`, nodes, "reader-feedback");
+    section(`${saved.reader}님이 읽고`, nodes, "reader-feedback", "fan");
   }
   section("편집자 피드백 · 더 써 보면 좋을 곳", r.next.map(n => item(...(n.quote ? [quoted(n.quote)] : []), el("p", "", n.question))));
   p.append(el("p", "fine", "AI의 의견이라 틀릴 수 있어요. 받아들일지는 작가님이 정하고, 글도 작가님이 고쳐요."));
@@ -2076,6 +2131,7 @@ function updateDraftBar(ch){
   const btn = $("draftSave"); if(btn) btn.disabled = draftSaving || !dirty;
   const check = $("proofRun"); if(check) check.disabled = !d.body.trim() || !!(proof && proof.running);
   const ask = $("reviewRun"); if(ask){ ask.disabled = d.body.trim().length < REVIEW_MIN || !!(review && review.running); ask.textContent = d.body !== d.savedBody ? "저장 후 AI 피드백 받기" : "AI 피드백 받기"; }
+  const reactionRun = $("reactionRun"); if(reactionRun){ reactionRun.disabled = d.body.trim().length < REVIEW_MIN || !!(review && review.running); reactionRun.textContent = d.body !== d.savedBody ? "저장 후 AI 피드백 받기" : "AI 피드백 받기"; }
   if(draftSaving) showDraftState("저장하는 중이에요…");
   else if(!d.savedAt) showDraftState(d.body ? "아직 서버에 저장하지 않았어요." : "");
   else if(dirty) showDraftState(`저장하지 않은 변경이 있어요. (마지막 저장 ${clock(d.savedAt)})`);
@@ -2085,8 +2141,9 @@ async function saveDraft(ch){
   const book = S, d = findDraft(ch);
   if(draftSaving || !d || d.body === d.savedBody) return;
   if(!consented()){ showDraftState("동의하지 않은 상태라 서버에 저장하지 않았어요. 글은 이 브라우저에 남아 있어요.", true); return; }
-  const prev = {savedBody:d.savedBody, savedAt:d.savedAt, startedAt:book.write.startedAt};
+  const prev = {savedBody:d.savedBody, savedAt:d.savedAt, revision:d.revision, startedAt:book.write.startedAt};
   d.savedBody = d.body; d.savedAt = Date.now();
+  d.revision = (Number(d.revision) || 0) + 1;
   if(!book.write.startedAt && d.savedBody.trim()) book.write.startedAt = d.savedAt;
   draftSaving = true; updateDraftBar(ch);
   let r = await pushSnapshot(book);
@@ -2096,7 +2153,7 @@ async function saveDraft(ch){
     if(c && c.trim()){ try{ localStorage.setItem(INVITE_KEY, c.trim()); }catch(e){} r = await pushSnapshot(book); }
   }
   draftSaving = false;
-  if(!r.ok){ d.savedBody = prev.savedBody; d.savedAt = prev.savedAt; book.write.startedAt = prev.startedAt; }
+  if(!r.ok){ d.savedBody = prev.savedBody; d.savedAt = prev.savedAt; d.revision = prev.revision; book.write.startedAt = prev.startedAt; }
   saveLocal();
   if(r.ok) track("draft_save", {chars:d.savedBody.length});
   updateDraftBar(S.writeNow); // 저장하는 사이에 다른 장이나 책으로 옮겼어도 저장 버튼 상태는 되돌린다
@@ -2253,7 +2310,7 @@ function aiStatusOverview(){
   const list=el("ul","ai-status-list"), items=new Map();
   [["기획 대화·독자·목차 AI","ai"],["맞춤법 검사·원고 피드백","ai"],["AI 표지 콘셉트","ai"],["표지 이미지 생성","coverImage"]].forEach(([label,key])=>{const li=el("li"),value=el("span","state","확인 전");value.dataset.s="unknown";li.append(el("span","label",label),value);list.append(li);items.set(key,value);});
   const note=el("p","note","아직 확인하지 않았어요."), check=el("button","btn soft","AI 연결 상태 확인"); check.type="button";
-  check.onclick=async()=>{check.disabled=true;note.textContent="Production 설정을 확인하는 중이에요…";try{const r=await fetch("/api/health",{headers:{"x-invite-code":inviteCode()}}),data=await r.json().catch(()=>({}));if(!r.ok){note.textContent=data.code==="invite_required"?"초대 코드가 필요해요. AI 버튼을 누르면 코드를 요청합니다.":"AI 상태를 확인하지 못했어요.";return;}[["ai",data.services&&data.services.ai],["coverImage",data.services&&data.services.coverImage]].forEach(([key,ok])=>{const value=items.get(key);value.textContent=ok?"설정됨":"설정 안 됨";value.dataset.s=ok?"ok":"bad";});note.textContent=data.services&&data.services.ai?"기획·집필 AI는 설정되어 있어요.":"Anthropic AI 설정이 없어 기획·집필 AI를 사용할 수 없어요.";if(data.services&&data.services.coverImage===false)note.textContent+=" 표지 이미지 생성은 OPENAI_API_KEY 설정이 필요해요.";}catch(e){note.textContent="AI 상태 확인 요청에 실패했어요. 네트워크와 Production 배포를 확인해 주세요.";}finally{check.disabled=false;}};
+  check.onclick=async()=>{check.disabled=true;note.textContent="Production 설정을 확인하는 중이에요…";try{const r=await fetch("/api/health",{headers:{"x-invite-code":inviteCode()}}),data=await r.json().catch(()=>({}));if(!r.ok){note.textContent=data.code==="invite_required"?"초대 코드가 필요해요. AI 버튼을 누르면 코드를 요청합니다.":"AI 상태를 확인하지 못했어요.";return;}[["ai",data.services&&data.services.ai],["coverImage",data.services&&data.services.coverImage]].forEach(([key,ok])=>{const value=items.get(key);value.textContent=ok?"설정됨":"설정 안 됨";value.dataset.s=ok?"ok":"bad";});note.textContent=data.services&&data.services.ai?"기획·집필 AI는 설정되어 있어요.":"Anthropic AI 설정이 없어 기획·집필 AI를 사용할 수 없어요.";if(data.services&&data.services.coverImage===false)note.textContent+=" 표지 이미지 생성은 GEMINI_API_KEY 설정이 필요해요.";}catch(e){note.textContent="AI 상태 확인 요청에 실패했어요. 네트워크와 Production 배포를 확인해 주세요.";}finally{check.disabled=false;}};
   box.append(list,check,note); return box;
 }
 function renderHomePage(m){
@@ -2532,7 +2589,7 @@ async function logPost(body){
 function track(type, data){ try{ logPost({kind:"event", bookId:S ? S.id : "", type, data:data || {}}); }catch(e){} }
 let snapTimer = null;
 function serverState(b){ // 원고는 ‘저장’을 누른 내용만 보낸다
-  return Object.assign({}, b, {drafts:(b.drafts || []).filter(d => d.savedAt).map(d => ({chapter:d.chapter, sectionId:d.sectionId || "", sectionTitle:d.sectionTitle || "", body:d.savedBody, savedAt:d.savedAt, review:d.review ? {reader:d.review.reader || "", result:d.review.result || null} : null}))});
+  return Object.assign({}, b, {drafts:(b.drafts || []).filter(d => d.savedAt).map(d => { normalizeReviewHistory(d); return {chapter:d.chapter, sectionId:d.sectionId || "", sectionTitle:d.sectionTitle || "", body:d.savedBody, savedAt:d.savedAt, revision:d.revision || 0, reviews:d.reviews || [], review:d.review ? {reader:d.review.reader || "", result:d.review.result || null} : null}; })});
 }
 async function pushSnapshot(b){
   if(!consented()) return {ok:false, status:0};

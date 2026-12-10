@@ -28,7 +28,7 @@
 - `TELEGRAM_BOT_USERNAME`: 연결 버튼이 열 Telegram 봇 사용자 이름 (`mekhander_tt_hermes_bot`)
 - `TELEGRAM_WEBHOOK_SECRET`: 텔레그램이 보내는 요청인지 확인하는 비밀값 (배포본은 필수)
 - `CRON_SECRET`: 매일 알림 호출 보호. Vercel cron이 이 값을 자동으로 붙여 보낸다 (`DOCDALL_CRON_SECRET`도 인식)
-- `OPENAI_API_KEY`: AI 표지 이미지 생성
+- `GEMINI_API_KEY`: Gemini AI 표지 이미지 생성
 - `DOCDALL_AI_TIMEOUT_MS`, `DOCDALL_EXTERNAL_TIMEOUT_MS`: AI·외부 서비스 대기 시간(밀리초)
 
 ## 테스트 순서

@@ -15,7 +15,7 @@ module.exports = function handler(req, res) {
       telegramWebhookSecret: !!process.env.TELEGRAM_WEBHOOK_SECRET,
       cronSecret: !!(process.env.CRON_SECRET || process.env.DOCDALL_CRON_SECRET),
       telegramConnections: !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY),
-      coverImage: !!process.env.OPENAI_API_KEY,
+      coverImage: !!process.env.GEMINI_API_KEY,
     },
     inviteRequired: !!process.env.DOCDALL_INVITE,
   });
