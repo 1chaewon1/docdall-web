@@ -1542,7 +1542,18 @@ function exportBookForPrint(){
   const brief=cover.brief||{}; const coverStyle=coverImagePreview?` style="background-image:linear-gradient(#0005,#0005),url('${coverImagePreview}')"`:""; const pageSize=S.publication.format==="amazon"?"6in 9in":"A5"; const backCopy=brief.backCopy||"이 책이 독자에게 건네는 마지막 문장을 여기에 적어 보세요."; const html=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${title}</title><style>
   @page{size:${pageSize};margin:20mm 18mm}*{box-sizing:border-box}body{font-family:"Noto Serif KR","Malgun Gothic",serif;color:#222;line-height:1.9;margin:0}p{margin:0 0 1em;text-align:justify}.page{break-after:page;min-height:240mm;display:flex;flex-direction:column;justify-content:center;text-align:center}.cover{background:#172033;color:white;padding:24mm 15mm}.cover h1{font-size:30px;line-height:1.35}.cover .visual{font-size:12px;opacity:.8;margin:20px 0}.cover .author{margin-top:auto}.back-cover{background:#f4f1eb;padding:25mm 18mm;text-align:left}.back-cover p{font-size:16px}.title h1{font-size:26px}.toc{text-align:left;justify-content:flex-start;padding-top:18mm}.toc h1{text-align:center;margin-bottom:25px}.toc ol{line-height:2}.chapter{break-before:page}.chapter h1{font-size:22px;line-height:1.4;border-bottom:1px solid #bbb;padding-bottom:8px;margin-bottom:22px}@media print{.chapter{break-before:page}}
   </style></head><body><section class="page cover"${coverStyle}><div>DOC DALL</div><h1>${title}</h1>${cover.subtitle?`<div>${esc(cover.subtitle)}</div>`:""}<div class="visual">${esc(brief.visual||cover.prompt||"")}</div><div class="author">${author}</div></section><section class="page title"><h1>${title}</h1><p>${author}</p></section><section class="page toc"><h1>목차</h1><ol>${toc}</ol></section>${chapters}<section class="page back-cover"><h2>${title}</h2><p>${esc(backCopy)}</p><p>${author}</p></section></body></html>`;
-  const w=window.open("","_blank"); if(!w){alert("팝업이 차단되었어요. 브라우저에서 팝업을 허용해 주세요.");return;} w.document.open();w.document.write(html);w.document.close();w.onload=()=>{w.focus();w.print();};
+  const printDocument=doc=>{doc.open();doc.write(html);doc.close();};
+  const w=window.open("","_blank");
+  if(w){ printDocument(w.document); w.onload=()=>{w.focus();w.print();}; return; }
+  // 인앱 브라우저처럼 팝업을 열 수 없는 환경에서도 인쇄용 PDF를 만들 수 있게 한다.
+  const overlay=document.createElement("div"); overlay.id="docdall-print-preview";
+  overlay.innerHTML=`<div class="docdall-print-toolbar"><strong>출간용 PDF 미리보기</strong><span>인쇄 대화상자에서 ‘PDF로 저장’을 선택하세요.</span><button type="button" id="docdall-print-now">인쇄 / PDF 저장</button><button type="button" id="docdall-print-close">닫기</button></div><iframe title="출간용 PDF 미리보기"></iframe>`;
+  Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"99999",background:"#fff"});
+  document.body.append(overlay);
+  const frame=overlay.querySelector("iframe"); frame.style.cssText="width:100%;height:calc(100% - 58px);border:0";
+  printDocument(frame.contentDocument);
+  overlay.querySelector("#docdall-print-now").onclick=()=>{frame.contentWindow.focus();frame.contentWindow.print();};
+  overlay.querySelector("#docdall-print-close").onclick=()=>overlay.remove();
 }
 function exportBookAsEpub(){
   const x=v=>String(v||"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
