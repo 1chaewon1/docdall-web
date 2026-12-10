@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>닥달 발표 · AI 기반 비즈니스 변화 11조</title>
+<title>Docdall 발표 · AI 기반 비즈니스 변화 11조</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="deck.css">
 <!--
   편집 안내 (자세한 규칙은 README.md, INTERACTIONS.md)
@@ -24,7 +24,7 @@
 <!-- ═══ 표지 ═══ -->
 <section class="slide cover" id="cover" data-part="">
  <p class="kick">AI 기반 비즈니스 변화 조별 프로젝트 발표 · 11조 박성규, 박채원, 서은아, 신정원</p>
- <h1>닥달</h1>
+ <h1>Docdall<span class="dot">.</span></h1>
  <p class="motto">AI는 대신 쓰지 않는다.<br><em>질문을 던지고, 작가가 쓴다.</em></p>
  <p class="lead">초보 작가가 AI 편집자의 도움을 받아 창작 욕구를 한 권의 책으로 풀어내도록 돕는 웹 서비스</p>
  <p class="small"><a href="https://docdall-web.vercel.app/">docdall-web.vercel.app</a></p>
@@ -35,7 +35,7 @@
 </section>
 
 <!-- ═══ Part 1 ═══ -->
-<section class="slide part" id="problem" data-part="1 문제 정의">
+<section class="slide part" id="problem" data-no="01" data-part="1 문제 정의">
  <p class="kick">Part 1</p>
  <h2>문제 정의</h2>
  <p class="lead">어디서 출발했고, 누구를 위해, 무엇을 만들려 했나</p>
@@ -93,36 +93,36 @@
  <div class="hah">
   <div class="fig" role="img" aria-label="Human이 경험을 꺼내면, AI가 편집자로서 묻고 독자로서 읽어 주며, 다시 Human이 고르고 고쳐 확정하는 순환 구조">
    <svg viewBox="0 0 640 360" class="stagger">
-    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6F8F88"/></marker></defs>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6F8B84"/></marker></defs>
     <g>
-     <circle cx="100" cy="200" r="68" fill="#E3EEEA" stroke="#2E5E57" stroke-width="2"/>
-     <text x="100" y="192" text-anchor="middle" font-size="20" font-weight="600" fill="#2E5E57">Human</text>
-     <text x="100" y="216" text-anchor="middle" font-size="14" fill="#2E5E57">입력</text>
-     <text x="100" y="296" text-anchor="middle" font-size="13" fill="#4F5953">경험과 생각을 꺼낸다</text>
+     <circle cx="100" cy="200" r="68" fill="#12302A" stroke="#8FD3C1" stroke-width="2"/>
+     <text x="100" y="192" text-anchor="middle" font-size="20" font-weight="600" fill="#8FD3C1">Human</text>
+     <text x="100" y="216" text-anchor="middle" font-size="14" fill="#8FD3C1">입력</text>
+     <text x="100" y="296" text-anchor="middle" font-size="13" fill="#A9B3AD">경험과 생각을 꺼낸다</text>
     </g>
     <g>
-     <path class="draw" pathLength="1" d="M150 150 C 210 110, 230 110, 262 120" fill="none" stroke="#6F8F88" stroke-width="2" marker-end="url(#ah)"/>
-     <rect x="245" y="30" width="150" height="190" rx="18" fill="#F7E8DE" stroke="#A84C17" stroke-width="2"/>
-     <text x="320" y="62" text-anchor="middle" font-size="20" font-weight="600" fill="#A84C17">AI</text>
-     <rect x="262" y="78" width="116" height="58" rx="10" fill="#fff" stroke="#A84C17"/>
-     <text x="320" y="103" text-anchor="middle" font-size="16" font-weight="600" fill="#1E2320">편집자</text>
-     <text x="320" y="124" text-anchor="middle" font-size="12" fill="#4F5953">묻고, 후보를 낸다</text>
+     <path class="draw" pathLength="1" d="M150 150 C 210 110, 230 110, 262 120" fill="none" stroke="#6F8B84" stroke-width="2" marker-end="url(#ah)"/>
+     <rect x="245" y="30" width="150" height="190" rx="18" fill="#2A1C13" stroke="#F2A46B" stroke-width="2"/>
+     <text x="320" y="62" text-anchor="middle" font-size="20" font-weight="600" fill="#F2A46B">AI</text>
+     <rect x="262" y="78" width="116" height="58" rx="10" fill="#121917" stroke="#F2A46B"/>
+     <text x="320" y="103" text-anchor="middle" font-size="16" font-weight="600" fill="#EDF0EB">편집자</text>
+     <text x="320" y="124" text-anchor="middle" font-size="12" fill="#A9B3AD">묻고, 후보를 낸다</text>
     </g>
     <g>
-     <rect x="262" y="146" width="116" height="58" rx="10" fill="#fff" stroke="#A84C17"/>
-     <text x="320" y="171" text-anchor="middle" font-size="16" font-weight="600" fill="#1E2320">독자</text>
-     <text x="320" y="192" text-anchor="middle" font-size="12" fill="#4F5953">읽고, 반응한다</text>
+     <rect x="262" y="146" width="116" height="58" rx="10" fill="#121917" stroke="#F2A46B"/>
+     <text x="320" y="171" text-anchor="middle" font-size="16" font-weight="600" fill="#EDF0EB">독자</text>
+     <text x="320" y="192" text-anchor="middle" font-size="12" fill="#A9B3AD">읽고, 반응한다</text>
     </g>
     <g>
-     <path class="draw" pathLength="1" d="M378 120 C 410 110, 430 110, 490 150" fill="none" stroke="#6F8F88" stroke-width="2" marker-end="url(#ah)"/>
-     <circle cx="540" cy="200" r="68" fill="#E3EEEA" stroke="#2E5E57" stroke-width="2"/>
-     <text x="540" y="192" text-anchor="middle" font-size="20" font-weight="600" fill="#2E5E57">Human</text>
-     <text x="540" y="216" text-anchor="middle" font-size="14" fill="#2E5E57">결정</text>
-     <text x="540" y="296" text-anchor="middle" font-size="13" fill="#4F5953">고르고 고쳐서 확정한다</text>
+     <path class="draw" pathLength="1" d="M378 120 C 410 110, 430 110, 490 150" fill="none" stroke="#6F8B84" stroke-width="2" marker-end="url(#ah)"/>
+     <circle cx="540" cy="200" r="68" fill="#12302A" stroke="#8FD3C1" stroke-width="2"/>
+     <text x="540" y="192" text-anchor="middle" font-size="20" font-weight="600" fill="#8FD3C1">Human</text>
+     <text x="540" y="216" text-anchor="middle" font-size="14" fill="#8FD3C1">결정</text>
+     <text x="540" y="296" text-anchor="middle" font-size="13" fill="#A9B3AD">고르고 고쳐서 확정한다</text>
     </g>
     <g>
-     <path d="M520 250 C 450 340, 190 340, 120 250" fill="none" stroke="#A84C17" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
-     <text x="320" y="335" text-anchor="middle" font-size="14" fill="#A84C17">확정한 기획서로 다시 쓰고, 다시 묻는다</text>
+     <path d="M520 250 C 450 340, 190 340, 120 250" fill="none" stroke="#F2A46B" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+     <text x="320" y="335" text-anchor="middle" font-size="14" fill="#F2A46B">확정한 기획서로 다시 쓰고, 다시 묻는다</text>
     </g>
    </svg>
   </div>
@@ -146,7 +146,7 @@
 </section>
 
 <!-- ═══ Part 2 ═══ -->
-<section class="slide part" id="features" data-part="2 주요 기능">
+<section class="slide part" id="features" data-no="02" data-part="2 주요 기능">
  <p class="kick">Part 2</p>
  <h2>주요 기능</h2>
  <p class="lead">Docdall 편집실: 대화 → 기획서 → 글쓰기, 그리고 시연 영상</p>
@@ -309,7 +309,7 @@
 -->
 
 <!-- ═══ Part 3 ═══ -->
-<section class="slide part" id="arch" data-part="3 아키텍처">
+<section class="slide part" id="arch" data-no="03" data-part="3 아키텍처">
  <p class="kick">Part 3</p>
  <h2>아키텍처</h2>
  <p class="lead">[작성 예정] 파트 한 줄 소개</p>
@@ -341,7 +341,7 @@
 </section>
 
 <!-- ═══ Part 4 ═══ -->
-<section class="slide part" id="feedback" data-part="4 유저 피드백">
+<section class="slide part" id="feedback" data-no="04" data-part="4 유저 피드백">
  <p class="kick">Part 4</p>
  <h2>유저 피드백</h2>
  <p class="lead">[작성 예정] 파트 한 줄 소개</p>
@@ -376,7 +376,7 @@
 </section>
 
 <!-- ═══ Part 5 ═══ -->
-<section class="slide part" id="outcome" data-part="5 기대효과 · Lesson Learned">
+<section class="slide part" id="outcome" data-no="05" data-part="5 기대효과 · Lesson Learned">
  <p class="kick">Part 5</p>
  <h2>기대효과 및 Lesson Learned</h2>
  <p class="lead">[작성 예정] 파트 한 줄 소개</p>

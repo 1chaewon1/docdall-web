@@ -27,7 +27,7 @@
   /* ── 위·아래 막대 ────────────────────────────── */
   const chrome = document.createElement('div');
   chrome.className = 'chrome';
-  chrome.innerHTML = '<div class="brand"><b>닥달</b><span></span></div><div class="page"></div><div class="bar"></div>';
+  chrome.innerHTML = '<div class="brand"><b>Docdall</b><span></span></div><div class="page"></div><div class="bar"></div>';
   stage.append(chrome);
   const partEl = chrome.querySelector('.brand span'), pageEl = chrome.querySelector('.page'), barEl = chrome.querySelector('.bar');
 
@@ -180,7 +180,7 @@
     pv.className = 'pv';
     pv.innerHTML = `
       <header>
-        <span class="t">닥달 · 발표자 모드</span>
+        <span class="t">Docdall · 발표자 모드</span>
         <span class="clock" id="pvClock"></span>
         <button class="primary" id="pvStart">시작</button>
         <button id="pvReset" title="R">타이머 초기화</button>
