@@ -1,4 +1,4 @@
-// POST /api/telegram-connect { sid, bookId }                      -> 이 책의 연결 코드 발급(15분)
+// POST /api/telegram-connect { sid, bookId, role }                -> 역할별 연결 코드 발급(15분)
 // GET  /api/telegram-connect?sid=...&bookId=...                    -> 연결 상태 + 텔레그램 최근 대화 + 웹에 반영할 일정 변경
 // POST /api/telegram-connect { sid, bookId, action:"ack", ids:[] } -> 웹이 일정 변경을 반영했음을 표시
 const { send, readBody, checkAccess, clientKey, makeLimiter } = require("../lib/guard");
@@ -37,7 +37,9 @@ module.exports = async function handler(req, res) {
     }
     // 연결 시점의 별도 동의: 현재 동의 문구 버전과 같을 때만 코드를 발급한다
     if (body.telegramConsent !== CONSENT.VERSION) return send(res, 400, { code: "telegram_consent_required", version: CONSENT.VERSION });
-    const result = await store.createConnection({ sessionId: body.sid, bookId: body.bookId, consentVersion: CONSENT.VERSION });
+    // role이 없던 기존 웹 클라이언트는 편집자 연결로 호환한다. 새 화면은 항상 역할을 명시한다.
+    const role = body.role === "fan" ? "fan" : "editor";
+    const result = await store.createConnection({ sessionId: body.sid, bookId: body.bookId, role, legacyPair: !Object.prototype.hasOwnProperty.call(body, "role"), consentVersion: CONSENT.VERSION });
     if (!result.ok) return send(res, result.code === "consent_required" ? 409 : 503, { code: result.code });
     return send(res, 200, Object.assign(result, { botUrl: botUrl(result.connectionCode) }));
   } catch (e) {

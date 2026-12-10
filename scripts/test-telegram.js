@@ -107,10 +107,12 @@ const lastTo = chat => sent.filter(m => String(m.chat_id) === String(chat)).pop(
 
 // ---------- 시험 데이터: 작가 A(책A), 작가 B(책B), 동의 안 한 작가 C ----------
 const A = "sessA_aaaaaaaaaaaaaaaa", B = "sessB_bbbbbbbbbbbbbbbb", C = "sessC_cccccccccccccccc";
-db.sessions.push({ session_id: A }, { session_id: B });
+const D = "sessD_dddddddddddddddd";
+db.sessions.push({ session_id: A }, { session_id: B }, { session_id: D });
 const book = (title, reader, due) => ({ title, persona: { chosen: { name: reader, wants: reader + "의 바람" } }, dims: { purpose: { summary: title + " 필요성" } },
   toc: { status: "chosen", scheduleStartDate: "2026-12-01", chapters: [{ title: "1장", sections: [{ title: "첫 절", status: "done", startDate: "2026-12-01", dueDate: "2026-12-02" }, { title: "둘째 절", status: "todo", startDate: "2026-12-03", dueDate: due }] }] } });
 db.snapshots.push({ session_id: A, book_id: "bookA", state: book("책A", "민지", "2026-12-10") }, { session_id: B, book_id: "bookB", state: book("책B", "철수", "2026-12-20") });
+db.snapshots.push({ session_id: D, book_id: "bookD", state: book("책D", "하늘", "2026-12-30") });
 
 const results = [];
 async function check(name, fn) {
@@ -156,6 +158,16 @@ async function check(name, fn) {
     const r = await call(H.connect, { method: "POST", headers: INV, body: { sid: B, bookId: "bookB", telegramConsent: CV } });
     await say(222, "/start " + r.body.connectionCode); await tap(222, "docdall:approve:" + r.body.connectionCode);
     assert.strictEqual(db.telegram_connections.filter(x => x.chat_id === "222").length, 2);
+  });
+  await check("새 역할별 연결은 편집자·팬을 서로 다른 대화방에 연결하고 역할 인사말을 보낸다", async () => {
+    const ed = await call(H.connect, { method: "POST", headers: INV, body: { sid: D, bookId: "bookD", role: "editor", telegramConsent: CV } });
+    const fa = await call(H.connect, { method: "POST", headers: INV, body: { sid: D, bookId: "bookD", role: "fan", telegramConsent: CV } });
+    await say(444, "/start " + ed.body.connectionCode); await tap(444, "docdall:approve:" + ed.body.connectionCode);
+    await say(445, "/start " + fa.body.connectionCode); await tap(445, "docdall:approve:" + fa.body.connectionCode);
+    const pair = db.telegram_connections.filter(x => x.session_id === D && x.book_id === "bookD");
+    assert.deepStrictEqual(pair.map(x => [x.role, x.chat_id]).sort(), [["editor", "444"], ["fan", "445"]]);
+    assert.match(sent.filter(x => x.chat_id === "444").pop().text, /편집자 대화방/);
+    assert.match(sent.filter(x => x.chat_id === "445").pop().text, /독자 대화방/);
   });
   await check("한 대화방에 여러 책 연결 + /books로 책별 편집자·독자 전환", async () => {
     db.snapshots.push({ session_id: A, book_id: "bookA2", state: book("책A-두번째", "지수", "2026-12-24") });
@@ -229,7 +241,10 @@ async function check(name, fn) {
     assert.strictEqual(to111.filter(m => m.text.includes("책: 책A\n")).length, 2);
     assert.strictEqual(to111.filter(m => m.text.includes("책: 책A-두번째\n")).length, 2);
     assert.ok(to222.length === 2 && to222.every(m => m.text.includes("책B") && !m.text.includes("책A")));
-    assert.ok(!out.some(m => !["111", "222"].includes(m.chat_id)));
+    const to444 = out.filter(m => m.chat_id === "444"), to445 = out.filter(m => m.chat_id === "445");
+    assert.ok(to444.length === 1 && to444[0].text.includes("책D"));
+    assert.ok(to445.length === 1 && to445[0].text.includes("책D"));
+    assert.ok(!out.some(m => !["111", "222", "444", "445"].includes(m.chat_id)));
   });
   await check("만료 코드(15분 지남)는 승인 안 됨", async () => {
     db.sessions.push({ session_id: "sessA2_aaaaaaaaaaaaaaa" });

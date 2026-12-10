@@ -34,6 +34,7 @@ create table if not exists public.telegram_connections (
   session_id      text not null references public.sessions(session_id) on delete cascade,
   book_id         text not null,
   role            text not null default 'editor' check (role in ('editor', 'fan')),
+  legacy_pair     boolean not null default false,
   connection_code text not null unique,
   chat_id         text,
   status          text not null default 'pending' check (status in ('pending', 'connected')),
@@ -49,6 +50,7 @@ create table if not exists public.telegram_connections (
 alter table public.telegram_connections add column if not exists consent_version text;
 alter table public.telegram_connections add column if not exists consent_at timestamptz;
 alter table public.telegram_connections add column if not exists active_update_id bigint not null default 0;
+alter table public.telegram_connections add column if not exists legacy_pair boolean not null default false;
 create index if not exists telegram_connections_code_idx on public.telegram_connections (connection_code, status);
 create index if not exists telegram_connections_chat_idx on public.telegram_connections (chat_id, status);
 

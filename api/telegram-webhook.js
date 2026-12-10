@@ -40,7 +40,8 @@ async function onStart(chatId, code) {
   if (!code) return sendTelegram(chatId, "안녕하세요, Docdall 봇이에요. " + HELP);
   const found = await store.findPendingByCode(code);
   if (!found.row) return sendTelegram(chatId, found.reason === "expired" ? "연결 코드가 만료됐어요(15분). Docdall에서 ‘텔레그램 연결하기’를 다시 눌러 새 코드를 받아 주세요." : "연결 코드를 찾지 못했어요. Docdall 화면에 나온 코드를 다시 확인해 주세요.");
-  return sendTelegram(chatId, "Docdall 연결 요청을 확인했어요. 이 대화방에서 이 책의 집필 알림을 받고, 편집자·독자와 대화할까요?", {
+  const role = found.row.role === "fan" ? "독자" : "편집자";
+  return sendTelegram(chatId, `Docdall ${role} 연결 요청을 확인했어요. 이 대화방을 이 책의 ${role} 대화방으로 연결할까요?`, {
     reply_markup: { inline_keyboard: [[{ text: "연결 승인", callback_data: "docdall:approve:" + found.row.connection_code }]] },
   });
 }
@@ -49,7 +50,14 @@ async function onApprove(chatId, callbackId, code, updateId) {
   const result = await store.approve(code, chatId, updateId);
   await answerCallback(callbackId, result.ok ? "연결됐어요" : result.code === "connection_code_expired" ? "연결 코드가 만료됐어요" : "이미 처리됐거나 잘못된 코드예요");
   if (!result.ok) return sendTelegram(chatId, result.code === "connection_code_expired" ? "연결 코드가 만료됐어요. Docdall에서 새 코드를 받아 주세요." : "이 연결 요청은 이미 처리됐거나 잘못된 코드예요.");
-  return sendTelegram(chatId, "연결이 완료됐어요. 지금은 편집자와 대화 중이에요.\n· /fan 을 보내면 이 책의 핵심 독자와 대화해요.\n· /editor 로 다시 편집자에게 돌아와요.\n· “일정 보여줘”, “3일 미뤄 줘”처럼 말하면 집필 일정을 확인·조정할 수 있어요.");
+  const role = result.connection.role === "fan" ? "fan" : "editor";
+  const state = await store.bookState(result.connection.session_id, result.connection.book_id);
+  const title = state && state.title ? `「${state.title}」` : "이 책";
+  const reader = state && state.persona && state.persona.chosen;
+  const greeting = role === "fan"
+    ? `안녕하세요, 저는 ${reader && reader.name ? reader.name : "이 책의 독자"}이에요. ${title}을 읽는 사람의 마음으로 함께 이야기할게요. 쓰고 싶은 장면이나 고민을 편하게 들려주세요.`
+    : `안녕하세요. ${title}의 편집자예요. 원고의 흐름과 독자에게 전해지는 지점을 함께 살펴볼게요. 쓰고 있는 부분이나 막힌 곳을 편하게 말씀해 주세요.`;
+  return sendTelegram(chatId, `연결이 완료됐어요. 이 대화방은 ${role === "fan" ? "독자" : "편집자"} 대화방이에요.\n\n${greeting}${role === "editor" ? "\n\n집필 일정도 이 대화방에서 확인하고, 미루기가 필요하면 제가 먼저 확인을 요청할게요." : "\n\n편집자와는 별도의 대화방에서 이야기하고, 저는 독자로서 느낀 점을 말할게요."}`);
 }
 
 async function onBooks(chatId) {
@@ -78,7 +86,7 @@ async function onBookSelect(chatId, callbackId, bookId, updateId) {
 
 async function onSwitch(chatId, ctx, role, updateId) {
   const target = ctx.byRole[role];
-  if (!target) return sendTelegram(chatId, `아직 이 책에는 ${ROLE_NAME[role]} 연결이 없어요. Docdall에서 ‘텔레그램 다시 연결하기’를 눌러 주세요.`);
+  if (!target) return sendTelegram(chatId, `이 대화방은 ${ROLE_NAME[ctx.active.role] || "현재 역할"} 대화방이에요. ${ROLE_NAME[role]}와 이야기하려면 Docdall에서 ${ROLE_NAME[role]} Telegram 연결을 별도로 완료해 주세요.`);
   const moved = await store.touch(target, updateId);
   if (moved.stale) return; // 더 나중에 보낸 전환 명령이 이미 처리됨 — 옛 명령은 조용히 무시
   return sendTelegram(chatId, role === "fan" ? "이 책의 핵심 독자와 대화로 전환했어요." : "편집자와 대화로 전환했어요.");
