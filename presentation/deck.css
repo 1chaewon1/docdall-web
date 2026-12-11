@@ -444,3 +444,32 @@ html[data-theme=light]:not([data-mode=presenter]){--plate:#FBFCFA;--plate-side:#
 .demo.on{position:absolute;inset:0;z-index:6;background:#000}
 .demo.on video{width:100%;border:0;border-radius:0}
 #features-demo{padding-bottom:84px;gap:28px}
+
+/* ── Part 5 기대효과 · Lesson Learned ── */
+.effect{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:28px;align-items:stretch;min-height:600px}
+/* 지금 → 닥달과 함께: 한 줄에 변화 하나 */
+.change{display:flex;flex-direction:column;gap:18px}
+.change .row{flex:1;display:grid;grid-template-columns:96px minmax(0,.94fr) 34px minmax(0,1fr);gap:16px;align-items:center;font-size:27px;line-height:1.45}
+.change .row>b{font:700 27px var(--serif);color:var(--ink)}
+.change .row>i{font-style:normal;color:var(--g);font-size:32px;text-align:center}
+.change .row>p{height:100%;display:flex;align-items:center;padding:18px 22px;border-radius:16px;word-break:keep-all;text-wrap:balance}
+.change .row>p:nth-of-type(1){border:1px dashed var(--mute);color:var(--sub)}
+.change .row>p:nth-of-type(2){border:1px solid var(--g-line);background:linear-gradient(180deg,var(--gs),transparent 90%),var(--card);color:var(--ink);font-weight:500}
+.change .head{flex:none;font-size:22px;color:var(--mute)}.change .head span:last-child{color:var(--g);font-weight:600}
+/* 넓어지는 효과: 안쪽 원부터 작가 → 출판 → 비즈니스 */
+.ripple{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);gap:34px;align-items:center;padding:34px 36px}
+.ripple svg{width:100%;height:auto}
+.ripple circle{stroke-width:2}.ripple .r3{fill:var(--gs);stroke:var(--g-line)}.ripple .r2{fill:var(--gs);stroke:var(--g-line)}.ripple .r1{fill:var(--g);stroke:var(--g)}
+.ripple text{font:600 26px var(--sans);fill:var(--g)}.ripple .t1{fill:var(--tab-on);font-size:30px}
+.rings{display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.rings h3{font-size:30px;margin:8px 0 2px}.rings p{font-size:24px;color:var(--sub);line-height:1.5;word-break:keep-all;text-wrap:balance}
+#outcome-effect .todo-next p{font-size:25px}#outcome-effect .todo-next b{color:var(--o)}
+/* 걱정한 실패 ↓ 실제로는 ↓ 배운 점 */
+.lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.lessons .lane{display:grid;grid-template-rows:162px auto 154px auto 1fr;gap:6px}
+.lessons .arrow{color:var(--mute);font-size:26px}
+.worry{border:1px dashed var(--mute);border-radius:16px;padding:16px 26px}.worry .vh{margin-bottom:8px}
+.worry .vh .small{font-size:21px;color:var(--mute)}.worry .q{font-size:28px;line-height:1.4;color:var(--sub);word-break:keep-all}
+.lessons .box{padding:18px 26px;font-size:25px}.lessons .box p{word-break:keep-all;line-height:1.45;text-wrap:balance}
+.lessons .box.ai h3{font-size:38px;line-height:1.28;margin:4px 0 10px}
+#outcome-lessons .cite{font-size:20px}
