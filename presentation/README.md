@@ -16,7 +16,7 @@
 | 마무리 | 22 (감사합니다 · 질의응답) | 완성 |
 
 틀만 있는 장은 오른쪽 위에 ‘작성 예정’ 표시가 보입니다. 채우는 법은 [INTERACTIONS.md](INTERACTIONS.md)의 “새 장의 틀 채우는 법”.
-Vercel 배포에는 포함되지 않습니다(`public` 밖에 있음).
+웹 공개 주소는 <https://docdall-web.vercel.app/presentation/> 입니다(끝의 `/`까지 필요). 이 주소는 `public/presentation/`의 **복사본**을 보여 주므로, 이 폴더를 고쳐도 복사본을 함께 바꾸기 전에는 웹에 반영되지 않습니다.
 
 ## 여는 법
 
@@ -63,7 +63,7 @@ python -m http.server 8000
 | `docdall-final-presentation.html` | 슬라이드 내용, 대본(`<aside class="notes">`), 2-3 루브릭 데이터 | 내용·대본 담당 |
 | `deck.css` | 색·글꼴·배치(1920×1080 기준 px). 색은 맨 위 `:root` 변수만 고치면 전체에 반영 | 디자인 담당 |
 | `deck.js` | 넘기기·조각·발표자 창·동기화 엔진 | 인터랙션 담당 |
-| `demo.mp4` | 2-4 시연 영상(1분 45초, 소리 없음). 같은 이름으로 덮어써서 바꾼다 | 영상 담당 |
+| `docdall-presentation-with-telegram-final.mp4` | 2-4 시연 영상(1분 59초, 텔레그램 장면 포함). 같은 이름으로 덮어써서 바꾼다 | 영상 담당 |
 | `arch.js` | 3-1 시스템 구성도 그림(블록·화살표·단계별 길) | 구성이 바뀔 때만 |
 | `INTERACTIONS.md` | **인터랙션 기준 문서**: 문법, 장별 현황, 아이디어 백로그, 체크리스트 | 같이 |
 
