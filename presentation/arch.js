@@ -21,7 +21,7 @@
     ai:    { x: 790,  y: 40,  w: 310, d: 88,  name: 'AI 편집자·독자',  sub: ['질문 · 피드백 · 표지'],      icon: 'ai' },
     bot:   { x: 790,  y: 184, w: 310, d: 88,  name: '텔레그램 봇',     sub: ['대화 · 아침 9시 알림'],      icon: 'bot' },
     log:   { x: 790,  y: 328, w: 310, d: 88,  name: '기록 저장',       sub: ['동의한 작가의 책만'],        icon: 'log' },
-    claude:{ x: 1224, y: 40,  w: 266, d: 88,  name: 'Claude',         sub: ['글을 읽고 묻는다'],          icon: 'claude' },
+    claude:{ x: 1224, y: 40,  w: 266, d: 88,  name: 'Claude',         sub: ['글을 읽고 묻기'],          icon: 'claude' },
     gemini:{ x: 1224, y: 184, w: 266, d: 88,  name: 'Gemini',         sub: ['표지 그림'],                 icon: 'gemini' },
     db:    { x: 1224, y: 328, w: 266, d: 88,  name: 'Supabase',       sub: ['책 · 대화 저장소'],          icon: 'supabase' },
   };
