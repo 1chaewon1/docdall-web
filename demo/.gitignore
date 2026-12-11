@@ -1,0 +1,9 @@
+# 초대 코드와 작가 번호가 들어 있으므로 절대 올리지 않는다
+profile/
+test-sids.txt
+
+# 녹화 원본과 새로 만든 영상
+node_modules/
+package-lock.json
+raw/
+docdall-demo.mp4
