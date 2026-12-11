@@ -231,45 +231,66 @@
  </aside>
 </section>
 
-<!--
-  ════════════════════════════════════════════════════════════
-  3~5부는 틀만 있습니다. 내용을 채운 장은 section의 class에서 "todo"를 지우세요.
-  (todo가 붙은 장은 오른쪽 위에 '작성 예정' 표시가 보이고, 목표 시간 0초로 잡혀 있습니다)
-  - .slot 은 내용이 들어갈 자리. <b>는 자리 이름, <span>은 무엇을 넣을지 메모
-  ════════════════════════════════════════════════════════════
--->
-
 <!-- ═══ Part 3 ═══ -->
 <section class="slide part" id="arch" data-no="03" data-part="3 아키텍처">
  <p class="kick">Part 3</p>
  <h2>아키텍처</h2>
- <p class="lead">[작성 예정] 파트 한 줄 소개</p>
- <aside class="notes" data-time="10">
-  <p>(대본 작성 예정)</p>
+ <p class="lead">작가의 글이 어디를 거쳐 편집자에게 닿는가</p>
+ <aside class="notes" data-time="5">
+  <p>이 편집자가 어떻게 움직이는지, 구조를 보여 드리겠습니다.</p>
  </aside>
 </section>
 
-<section class="slide todo" id="arch-overview" data-part="3 아키텍처">
+<!-- 구성도 그림은 arch.js 가 그린다(블록·선·길은 arch.js 맨 위 값만 고치면 됨).
+     아래 .route 한 줄이 → 한 단계: 같은 번호의 길이 그림에서 밝아진다 -->
+<section class="slide tight" id="arch-overview" data-part="3 아키텍처">
  <p class="kick">3-1 전체 구조</p>
- <h2>[작성 예정] 아키텍처 한 줄 요약 제목</h2>
- <div class="slot tall"><b>시스템 구성도</b><span>작가 화면 · 서버 · AI(편집자/독자) · 저장소 사이의 흐름을 한 장 도식으로</span></div>
- <aside class="notes" data-time="0">
-  <p>(대본 작성 예정)</p>
+ <h2>웹에서도 텔레그램에서도, 같은 편집자를 만난다</h2>
+ <div class="arch-fig" id="archFig"></div>
+ <div class="routes">
+  <p class="route" data-f="1"><b>묻고 답한다</b>초대 코드를 확인한 요청만 AI에게 간다</p>
+  <p class="route" data-f="2"><b>저장한다</b>작가 코드로 다른 기기에서도 이어 쓴다</p>
+  <p class="route" data-f="3"><b>밖에서도 이어진다</b>봇도 같은 편집자·독자로 답한다</p>
+ </div>
+ <aside class="notes" data-time="45">
+  <p>왼쪽이 작가, 가운데가 저희 서버, 오른쪽이 외부 서비스입니다. 작가가 보낸 것은 모두 서버의 출입 확인을 먼저 지납니다.</p>
+  <p data-at="1">작가가 편집실에서 답을 쓰면, 초대 코드를 확인한 뒤 AI 편집자가 Claude에게 전달합니다. API 키는 서버에만 있어서 화면에서는 볼 수 없습니다.</p>
+  <p data-at="2">저장하면 연구 참여에 동의한 작가의 책만 Supabase에 남습니다. 작가 코드만 있으면 다른 기기에서도 이어 쓸 수 있습니다.</p>
+  <p data-at="3">텔레그램으로 말을 걸어도 같은 편집자, 같은 독자가 답합니다. 편집자와 독자의 성격을 파일 하나에 적어 두고, 웹과 봇이 함께 쓰기 때문입니다.</p>
  </aside>
 </section>
 
-<section class="slide todo" id="arch-detail" data-part="3 아키텍처">
- <p class="kick">3-2 세부 구성</p>
- <h2>[작성 예정] 세부 구성 제목</h2>
- <div class="grid c3">
-  <div class="slot"><b>항목 1</b><span>예: 기술 스택</span></div>
-  <div class="slot"><b>항목 2</b><span>예: AI 판정 → 코드 규칙 처리 흐름</span></div>
-  <div class="slot"><b>항목 3</b><span>예: 데이터 저장·배포</span></div>
+<section class="slide tight" id="arch-detail" data-part="3 아키텍처">
+ <p class="kick">3-2 AI와 코드의 역할</p>
+ <h2>판정은 AI가, 다음 질문은 코드가 정한다</h2>
+ <div class="pipe stagger">
+  <div class="box"><span class="tag h">작가</span><h3>답한다</h3><p class="small">“퇴사 전날 밤, 서랍에서 메모를 발견했어요”</p></div>
+  <div class="arrow">→</div>
+  <div class="box ai"><span class="tag o">AI</span><h3>판정한다</h3><p class="small"><b>선명, 다듬는 중, 아직</b> 중 하나로만 답한다</p></div>
+  <div class="arrow">→</div>
+  <div class="box code em" data-f="1"><span class="tag">코드 규칙</span><h3>다음 질문을 정한다</h3><p class="small">선명하면 다음 기준으로, 흐리면 더 좁게, 막히면 선택지 3개를 준다</p></div>
+  <div class="arrow">→</div>
+  <div class="box ai"><span class="tag o">AI</span><h3>묻는다</h3><p class="small">코드가 정해 준 질문 <b>하나</b>만 편집자의 말로 건넨다</p></div>
  </div>
- <aside class="notes" data-time="0">
-  <p>(대본 작성 예정)</p>
+ <div class="grid c3 stagger">
+  <div class="card"><h3>일에 맞춰 모델을 나눈다</h3><p class="small">판정·질문은 빠른 <b>Claude Haiku</b>, 독자·목차 제안은 글솜씨 좋은 <b>Claude Sonnet</b></p></div>
+  <div class="card"><h3>열쇠는 서버에만 둔다</h3><p class="small">API 키는 화면 코드에 없다. 책이 담긴 저장소도 서버만 읽고 쓴다</p></div>
+  <div class="card"><h3>동의한 만큼만 남긴다</h3><p class="small">동의하기 전에는 작가의 브라우저에만 저장. 남긴 기록은 작가가 언제든 모두 지운다</p></div>
+ </div>
+ <aside class="notes" data-time="35">
+  <p>가장 신경 쓴 부분은 AI에게 어디까지 맡길지였습니다. 작가가 답하면 AI는 그 답이 선명한지 판정만 합니다.</p>
+  <p data-at="1">다음에 무엇을 물을지는 코드가 정합니다. 선명하면 다음 기준으로 넘어가고, 막히면 선택지를 줍니다. AI 마음대로 질문이 늘어지거나 샛길로 빠지지 않습니다.</p>
+  <p data-at="1">그 밖에 일에 따라 모델을 나눠 비용을 줄였고, 열쇠는 서버에만 두고, 기록은 동의한 만큼만 남깁니다.</p>
  </aside>
 </section>
+
+<!--
+  ════════════════════════════════════════════════════════════
+  4~5부는 틀만 있습니다. 내용을 채운 장은 section의 class에서 "todo"를 지우세요.
+  (todo가 붙은 장은 오른쪽 위에 '작성 예정' 표시가 보이고, 목표 시간 0초로 잡혀 있습니다)
+  - .slot 은 내용이 들어갈 자리. <b>는 자리 이름, <span>은 무엇을 넣을지 메모
+  ════════════════════════════════════════════════════════════
+-->
 
 <!-- ═══ Part 4 ═══ -->
 <section class="slide part" id="feedback" data-no="04" data-part="4 유저 피드백">
@@ -385,5 +406,6 @@
 </div><!-- /.stage -->
 
 <script src="deck.js"></script>
+<script src="arch.js"></script>
 </body>
 </html>
