@@ -1,6 +1,6 @@
 /* 3-1 시스템 구성도 (비스듬히 본 입체 판)
    - 아래 ‘내용’의 값만 고치면 그림이 다시 그려진다. 좌표는 판 위의 위치(가로 0~1540, 세로 0~490).
-   - → 단계는 index.html의 #arch-overview 안 .route[data-f="n"] 이 만들고,
+   - → 단계는 docdall-final-presentation.html의 #arch-overview 안 .route[data-f="n"] 이 만들고,
      여기서는 그 단계에 맞는 ROUTES[n]의 길만 밝힌다. (INTERACTIONS.md 3-6)
    - 색은 모두 deck.css의 .arch-fig 규칙에 있다. */
 (() => {

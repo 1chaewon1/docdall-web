@@ -1,8 +1,8 @@
 /* 닥달 발표 덱 엔진
    모드
-     index.html              청중 화면(발표 화면)
-     index.html?presenter    발표자 모드: 현재·다음 장, 대본, 타이머 (P 키로 엽니다)
-     index.html?embed        발표자 모드 안의 미리보기용(직접 열 일 없음)
+     docdall-final-presentation.html              청중 화면(발표 화면)
+     docdall-final-presentation.html?presenter    발표자 모드: 현재·다음 장, 대본, 타이머 (P 키로 엽니다)
+     docdall-final-presentation.html?embed        발표자 모드 안의 미리보기용(직접 열 일 없음)
    규칙(조각·대본·공유 상태)은 INTERACTIONS.md에 정리되어 있다. */
 (() => {
   const W = 1920, H = 1080;
@@ -55,7 +55,7 @@
     partEl.textContent = s.dataset.part || '';
     pageEl.textContent = `${cur + 1} / ${slides.length}`;
     barEl.style.width = `${(cur / last) * 100}%`;
-    if (MODE === 'deck') history.replaceState(null, '', `#${cur + 1}${frag ? '.' + frag : ''}`);
+    if (MODE === 'deck') { try { history.replaceState(null, '', `#${cur + 1}${frag ? '.' + frag : ''}`); } catch {} } // 웹에 올린 틀 안에서는 막힐 수 있다
     listeners.change.forEach(fn => fn({ slide: cur, frag, el: s }));
   }
 
@@ -125,7 +125,16 @@
   { let t0 = q.get('theme'); if (!t0) { try { t0 = localStorage.getItem(THEME_KEY); } catch {} } setTheme(t0 || 'dark', false); }
 
   /* ── 화면 맞춤 ─────────────────────────────── */
-  const fit = () => stage.style.setProperty('--s', Math.min(innerWidth / W, innerHeight / H));
+  // 휴대폰을 세로로 든 채 '가로로 크게'를 켜면(.rot) 무대를 90도 돌려 그린다
+  const vw = () => root.clientWidth, vh = () => root.clientHeight; // innerWidth는 두 손가락 확대에 따라 바뀐다
+  const portrait = () => vh() > vw();
+  let wantRot = false;
+  const isRot = () => wantRot && portrait();
+  function fit() {
+    const rot = isRot(), w = rot ? vh() : vw(), h = rot ? vw() : vh();
+    root.classList.toggle('rot', rot);
+    stage.style.setProperty('--s', Math.min(w / W, h / H));
+  }
   addEventListener('resize', fit);
   fit();
 
@@ -145,6 +154,51 @@
     else return;
   }
   if (MODE !== 'embed') addEventListener('keydown', onKey);
+
+  /* ── 터치(휴대폰·태블릿) ─────────────────────
+     옆으로 밀기: 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전.
+     누르기: 화면 왼쪽 1/3은 이전, 나머지는 다음. 링크·버튼·영상 위에서는 원래 동작을 한다.
+     두 손가락으로 확대한 동안에는 넘기지 않는다. */
+  const TOUCH = MODE === 'deck' && matchMedia('(pointer:coarse)').matches;
+  function setupTouch() {
+    let t0 = null;
+    const busy = e => e.touches.length > 1 || (window.visualViewport && visualViewport.scale > 1.05);
+    document.addEventListener('touchstart', e => {
+      t0 = busy(e) || e.target.closest('.tnav') ? null
+        : { x: e.touches[0].clientX, y: e.touches[0].clientY, at: e.timeStamp, skip: !!e.target.closest('a,button,video,input,[role=tab]') };
+    }, { passive: true });
+    document.addEventListener('touchmove', e => { if (busy(e)) t0 = null; }, { passive: true });
+    document.addEventListener('touchcancel', () => { t0 = null; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const s = t0; t0 = null;
+      if (!s || e.touches.length) return;
+      const p = e.changedTouches[0], rot = isRot();
+      const dx = p.clientX - s.x, dy = p.clientY - s.y;
+      const along = rot ? dy : dx, across = rot ? dx : dy; // 돌린 화면에서는 세로 움직임이 가로 밀기다
+      if (Math.abs(along) > 45 && Math.abs(along) > Math.abs(across) * 1.3) { along < 0 ? next() : prev(); return; }
+      if (s.skip || Math.hypot(dx, dy) > 12 || e.timeStamp - s.at > 500) return;
+      const pos = rot ? p.clientY / vh() : p.clientX / vw();
+      pos < 1 / 3 ? prev() : next();
+    }, { passive: true });
+
+    if (!TOUCH) return;
+    root.classList.add('touch');
+    const nav = document.createElement('div');
+    nav.className = 'tnav';
+    nav.innerHTML = `<button class="tprev" aria-label="이전">‹</button><span class="tnum"></span>
+      <button class="trot" aria-label="가로로 크게 보기"></button><button class="tnext" aria-label="다음">›</button>`;
+    document.body.append(nav);
+    const $ = c => nav.querySelector(c);
+    const rotLabel = () => { $('.trot').textContent = isRot() ? '↺' : '가로로 크게'; };
+    $('.tprev').onclick = prev;
+    $('.tnext').onclick = next;
+    $('.trot').onclick = () => { wantRot = !wantRot; fit(); rotLabel(); if (isRot()) say('휴대폰을 옆으로 돌려서 보세요', 2200); };
+    addEventListener('resize', rotLabel);
+    rotLabel();
+    const num = () => { $('.tnum').textContent = `${cur + 1} / ${slides.length}`; };
+    listeners.change.push(num);
+    num();
+  }
 
   function toggleFull() {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -181,7 +235,9 @@
   cur = -1; // 첫 render가 반드시 일어나도록
   go(n0, f0, { silent: true, force: true });
 
-  if (MODE === 'deck') setTimeout(() => say('→ 다음 · ← 이전 · P 발표자 모드 · F 전체 화면 · B 화면 가리기 · L 다크/라이트'), 600);
+  if (MODE === 'deck') setupTouch();
+  if (TOUCH) setTimeout(() => say('옆으로 밀거나 눌러서 넘기세요', 3200), 600);
+  else if (MODE === 'deck') setTimeout(() => say('→ 다음 · ← 이전 · P 발표자 모드 · F 전체 화면 · B 화면 가리기 · L 다크/라이트'), 600);
   if (MODE === 'presenter') buildPresenter();
   if (MODE === 'presenter' && !window.opener) send({ type: 'hello' });
 
@@ -289,7 +345,7 @@
     const renderNotes = () => {
       const n = slides[cur].querySelector('.notes');
       const box = $('pvNotes');
-      box.innerHTML = `<h4>${cur + 1}. ${title(cur)}</h4>` + (n ? n.innerHTML : '<p class="empty">이 장에는 대본이 없습니다. index.html의 &lt;aside class="notes"&gt;에 적어 주세요.</p>');
+      box.innerHTML = `<h4>${cur + 1}. ${title(cur)}</h4>` + (n ? n.innerHTML : '<p class="empty">이 장에는 대본이 없습니다. docdall-final-presentation.html의 &lt;aside class="notes"&gt;에 적어 주세요.</p>');
       let nowEl = null;
       box.querySelectorAll('p').forEach(p => {
         if (p.classList.contains('empty')) return;

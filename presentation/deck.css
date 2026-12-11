@@ -49,6 +49,8 @@ html[data-theme=light] .fig [fill="#EDF0EB"]{fill:#1E2320}
 html[data-theme=light] .fig [fill="#A9B3AD"]{fill:#4F5953}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
+/* 1920px 무대 때문에 휴대폰이 화면 폭을 넓게 잡지 않도록 body 안에서 잘라 낸다 */
+html{overflow:hidden}body{position:fixed;inset:0}
 body{background:var(--letterbox);color:var(--ink);font:28px/1.55 var(--sans);word-break:keep-all;overflow:hidden;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.22;text-wrap:balance;margin:0;color:var(--ink)}
 h2{font-size:60px;letter-spacing:-.01em}h3{font-size:30px;line-height:1.35}
@@ -482,3 +484,26 @@ html[data-theme=light]:not([data-mode=presenter]){--plate:#FBFCFA;--plate-side:#
 .plan p{font-size:23px;color:var(--sub)}.plan b{font-size:29px;color:var(--ink);line-height:1.4}
 /* 다음 쪽을 강조하면 앞쪽 강조는 거둔다 */
 .halves .em.on:has(~.em.on){border-color:var(--g-line)!important;box-shadow:none;transform:none}
+
+/* ── 터치 기기(휴대폰·태블릿): 이전·다음 단추와 '가로로 크게' ──
+   html.touch 는 터치가 기본인 기기에서만, html.rot 은 세로로 들고 '가로로 크게'를 켰을 때만 붙는다 */
+html.touch,html.touch body{overscroll-behavior:none}
+html.rot .stage{transform:translate(-50%,-50%) rotate(90deg) scale(var(--s,1))}
+html.rot .toast{left:50%;bottom:auto;top:50%;rotate:90deg}
+.tnav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));font:15px/1 var(--sans);color:var(--sub)}
+.tnav button{height:48px;min-width:56px;padding:0 18px;border-radius:99px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tnav .tprev,.tnav .tnext{font-size:26px}
+.tnav .tnum{min-width:64px;font-variant-numeric:tabular-nums;color:#A9B3AD}
+.tnav .trot{margin-left:auto}
+/* 가로로 든 화면: 양옆 여백에 단추만 */
+@media (orientation:landscape){
+ .tnav{display:contents}.tnav .tnum,.tnav .trot{display:none}
+ .tnav .tprev,.tnav .tnext{position:fixed;z-index:20;top:50%;translate:0 -50%;width:44px;min-width:0;padding:0;opacity:.6}
+ .tnav .tprev{left:6px}.tnav .tnext{right:6px}
+}
+/* 세로로 들고 돌려 보는 화면: 위(왼쪽)·아래(오른쪽)에 단추만 */
+html.rot .tnav{display:contents}html.rot .tnum{display:none}
+html.rot .tnav button{position:fixed;z-index:20;width:44px;height:44px;min-width:0;padding:0;margin:0;opacity:.6;rotate:90deg}
+html.rot .tnav .tprev{top:6px;left:50%;translate:-50% 0}html.rot .tnav .tnext{bottom:6px;left:50%;translate:-50% 0}
+html.rot .tnav .trot{top:6px;right:6px;font-size:20px}
+html.touch:not(.rot) .toast{bottom:92px}

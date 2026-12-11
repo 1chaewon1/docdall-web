@@ -25,16 +25,16 @@ Vercel 배포에는 포함되지 않습니다(`public` 밖에 있음).
 ```bash
 cd presentation
 python -m http.server 8000
-# 브라우저에서 http://localhost:8000
+# 브라우저에서 http://localhost:8000/docdall-final-presentation.html
 ```
 
-`npx serve presentation`도 됩니다. `index.html`을 더블클릭해서 열어도 슬라이드는 동작하고, 발표자 창도 `P` 키로 열면 동기화됩니다.
+`npx serve presentation`도 됩니다. `docdall-final-presentation.html`을 더블클릭해서 열어도 슬라이드는 동작하고, 발표자 창도 `P` 키로 열면 동기화됩니다.
 
 > 글꼴(Noto Serif KR, IBM Plex Sans KR)은 Google Fonts에서 받습니다. 발표장이 오프라인이면 기본 글꼴로 바뀌니, 미리 한 번 열어 두거나 인쇄 PDF를 백업으로 챙겨 주세요.
 
 ## 발표할 때
 
-1. 발표 화면(프로젝터)에 `index.html`을 띄우고 `F`로 전체 화면.
+1. 발표 화면(프로젝터)에 `docdall-final-presentation.html`을 띄우고 `F`로 전체 화면.
 2. `P`를 누르면 발표자 창이 새 창으로 열립니다(팝업 허용 필요). 이 창을 노트북 화면으로 옮깁니다.
 3. 발표자 창에서 `→`로 넘기면 청중 화면도 같이 넘어갑니다. 첫 `→`에서 타이머가 시작됩니다.
 
@@ -60,7 +60,7 @@ python -m http.server 8000
 
 | 파일 | 내용 | 주로 고치는 사람 |
 |---|---|---|
-| `index.html` | 슬라이드 내용, 대본(`<aside class="notes">`), 2-3 루브릭 데이터 | 내용·대본 담당 |
+| `docdall-final-presentation.html` | 슬라이드 내용, 대본(`<aside class="notes">`), 2-3 루브릭 데이터 | 내용·대본 담당 |
 | `deck.css` | 색·글꼴·배치(1920×1080 기준 px). 색은 맨 위 `:root` 변수만 고치면 전체에 반영 | 디자인 담당 |
 | `deck.js` | 넘기기·조각·발표자 창·동기화 엔진 | 인터랙션 담당 |
 | `demo.mp4` | 2-4 시연 영상(1분 45초, 소리 없음). 같은 이름으로 덮어써서 바꾼다 | 영상 담당 |
@@ -77,6 +77,6 @@ python -m http.server 8000
 ## 같이 편집할 때
 
 - 큰 변경은 브랜치를 따서 PR로 올리고, 서로 한 번 본 뒤 합칩니다.
-- `index.html`은 장(`<section>`) 단위로 나눠 맡으면 충돌이 적습니다. 같은 장을 동시에 고치지 않도록 PR 제목에 장 id(예: `features-plan`)를 적어 주세요.
+- `docdall-final-presentation.html`은 장(`<section>`) 단위로 나눠 맡으면 충돌이 적습니다. 같은 장을 동시에 고치지 않도록 PR 제목에 장 id(예: `features-plan`)를 적어 주세요.
 - 인터랙션을 추가·변경하면 `INTERACTIONS.md`의 4번 표도 같이 고칩니다.
 - 고친 뒤 확인: 모든 장을 `End`까지 넘겨 화면 밖으로 넘치는 곳이 없는지, `P` 발표자 창에서 대본·미리보기가 맞는지.

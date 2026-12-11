@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Docdall 발표 · AI 기반 비즈니스 변화 11조</title>
+<title>Docdall Final Presentation</title>
+<meta name="claude:search" content="Docdall 최종 발표자료. 초보 작가의 책 쓰기를 돕는 AI 편집자 서비스 Docdall을 소개하는 22장짜리 16:9 한국어 발표 슬라이드. 화살표 키나 터치로 넘기며, 시연 영상이 들어 있다. A Korean slide deck presenting Docdall, an AI editor for first-time authors.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
@@ -532,7 +533,7 @@
   if (!v || Deck.mode !== 'deck') return;
   const slide = v.closest('.slide');
   let was = false;
-  v.preload = 'auto';
+  if (!matchMedia('(pointer:coarse)').matches) v.preload = 'auto'; // 휴대폰에서는 볼 때 받는다(데이터 절약)
   v.addEventListener('focus', () => v.blur()); // 클릭한 뒤에도 화살표가 슬라이드를 넘기게
   const sync = () => {
     const here = Deck.current === slide, on = here && Deck.frag >= 1;
