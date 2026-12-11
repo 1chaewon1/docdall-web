@@ -1696,7 +1696,7 @@ function telegramCard(){
     if(open){ open.style.display=pending&&info.botUrl?"inline-flex":"none"; if(info&&info.botUrl) open.href=info.botUrl; }
     return connected?"연결됨":pending?`코드 ${info.connectionCode} · 15분 안에 승인`:"미연결";
   }
-  function showConnected(o){editorState.textContent=roleStatus(o.editor,editorConnect,"편집자",editorOpen);fanState.textContent=roleStatus(o.fan,fanConnect,"팬",fanOpen);status.textContent="연결 승인만 하면 역할별 인사말이 바로 시작돼요. 편집자와 팬은 각각의 Telegram 대화방에서 따로 대화합니다.";test.disabled=!o.editor||o.editor.status!=="connected";fan.disabled=!o.fan||o.fan.status!=="connected";}
+  function showConnected(o){const fanInfo=o.fanInfo||(o.fan&&typeof o.fan==="object"?o.fan:null);editorState.textContent=roleStatus(o.editor,editorConnect,"편집자",editorOpen);fanState.textContent=roleStatus(fanInfo,fanConnect,"팬",fanOpen);status.textContent="연결 승인만 하면 역할별 인사말이 바로 시작돼요. 편집자와 팬은 각각의 Telegram 대화방에서 따로 대화합니다.";test.disabled=!o.editor||o.editor.status!=="connected";fan.disabled=!fanInfo||fanInfo.status!=="connected";}
   function showTalk(list){
     talk.textContent=""; if(!list||!list.length) return;
     talk.append(el("b","","텔레그램 최근 대화"));

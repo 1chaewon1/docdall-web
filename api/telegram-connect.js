@@ -25,9 +25,10 @@ module.exports = async function handler(req, res) {
       if (!validIds(sid, bookId)) return send(res, 400, { code: "bad_request" });
       const st = await store.status(sid, bookId);
       const withBotUrl = info => info && info.connectionCode ? Object.assign({}, info, { botUrl: botUrl(info.connectionCode) }) : info;
-      if (st.status !== "connected") return send(res, 200, Object.assign({}, st, { editor: withBotUrl(st.editor), fan: withBotUrl(st.fan) }));
+      const withRoleUrls = Object.assign({}, st, { editor: withBotUrl(st.editor), fanInfo: withBotUrl(st.fanInfo) });
+      if (st.status !== "connected") return send(res, 200, withRoleUrls);
       const [messages, shifts] = await Promise.all([store.recentMessages(sid, bookId, 20), store.shifts(sid, bookId, "confirmed")]);
-      return send(res, 200, Object.assign(st, { messages, shifts }));
+      return send(res, 200, Object.assign(withRoleUrls, { messages, shifts }));
     }
     if (req.method !== "POST") return send(res, 405, { code: "method_not_allowed" });
     let body; try { body = await readBody(req, 8000); } catch (e) { return send(res, 400, { code: "bad_request" }); }
