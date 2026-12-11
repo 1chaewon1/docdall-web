@@ -91,7 +91,7 @@ b,strong{color:var(--ink)}
 html.black .blackout{display:block}
 html[data-mode=presenter].black .blackout{display:none}
 html[data-mode=presenter].black .pv .cur{outline:3px solid var(--o)}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:21;background:rgb(18 25 23/.92);border:1px solid var(--line);color:var(--ink);font:15px/1.4 var(--sans);padding:10px 18px;border-radius:99px;max-width:92vw;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:21;background:var(--card);border:1px solid var(--line);color:var(--ink);font:15px/1.4 var(--sans);padding:10px 18px;border-radius:99px;max-width:92vw;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
 .toast.show{opacity:1}
 
 /* ── 1) 자동 등장: 장이 바뀌면 클릭 없이 나온다 (기본) ──
@@ -338,12 +338,12 @@ html[data-mode=embed] .toast{display:none}
 #features-rubric .rules .box{padding:16px 22px}
 
 /* ── 팀 R&R ── */
-.rnr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:stretch}
-.rnr .card{padding:30px 36px;display:flex;flex-direction:column;gap:18px}
-.rnr .who-n{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--ink);margin:2px 0 0}
-.rnr .rr b{font-size:26px;color:var(--g)}
-.rnr .fb{margin-top:4px;font-size:23px}.rnr .fb li{margin:4px 0}
-.rnr .card>.tag{align-self:flex-start}
+.rnr{display:grid;grid-auto-flow:column;grid-template:auto repeat(2,272px)/repeat(2,minmax(0,1fr));gap:20px 32px}
+.rnr .ph{display:flex;align-items:center;gap:20px}.rnr .ph .tag{margin:0;font-size:24px;padding:7px 22px}
+.rnr .both{font-size:22px;color:var(--sub)}.rnr .both b{color:var(--g);margin-right:6px}
+.rnr .person{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;align-items:center;padding:20px 36px}
+.rnr .who-n{font-family:var(--serif);font-size:38px;font-weight:700;color:var(--ink)}
+.rnr .fb{margin:0;font-size:28px}.rnr .fb li{margin:6px 0}
 
 /* ── 3-1 시스템 구성도(arch.js) ── */
 :root{--plate:#141C1A;--plate-side:#0A0E0D;--block:#2D3D38;--block-side:#1C2824;--block-r:#141D1A}
