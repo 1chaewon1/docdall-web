@@ -24,7 +24,8 @@ module.exports = async function handler(req, res) {
       const sid = url.searchParams.get("sid"), bookId = url.searchParams.get("bookId");
       if (!validIds(sid, bookId)) return send(res, 400, { code: "bad_request" });
       const st = await store.status(sid, bookId);
-      if (st.status !== "connected") return send(res, 200, st);
+      const withBotUrl = info => info && info.connectionCode ? Object.assign({}, info, { botUrl: botUrl(info.connectionCode) }) : info;
+      if (st.status !== "connected") return send(res, 200, Object.assign({}, st, { editor: withBotUrl(st.editor), fan: withBotUrl(st.fan) }));
       const [messages, shifts] = await Promise.all([store.recentMessages(sid, bookId, 20), store.shifts(sid, bookId, "confirmed")]);
       return send(res, 200, Object.assign(st, { messages, shifts }));
     }

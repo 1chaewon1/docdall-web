@@ -278,7 +278,7 @@ body[data-open="card"] #card,body[data-open="nav"] #nav{transform:none}
 .sched-adj-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .companion{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:14px 16px;display:flex;flex-direction:column;gap:12px}.companion-sec{display:flex;flex-direction:column;gap:4px}.companion-sec+.companion-sec{border-top:1px solid var(--rule);padding-top:10px}.companion-h{margin:0;font-size:12.5px;font-weight:600;color:var(--faint)}.companion p{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink)}.companion .sub{font-size:13px;color:var(--soft)}.companion .alert{font-size:13px;font-weight:600;color:var(--mark)}.companion .ok{font-size:13px;font-weight:600;color:var(--accent)}
 @media (max-width:560px){.writebar{gap:6px;padding-block:8px 10px}.writebar .stat{width:100%;min-width:0;flex-basis:100%;font-size:12px;line-height:1.35}.writebar .btn{flex:1;min-width:0;padding-inline:8px;font-size:12px}.writebar #draftSave{flex:1.2}.companion{padding:12px}.companion p{font-size:14px}}
-.telegram-talk{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--rule);padding-top:8px}.telegram-talk:empty{display:none}.telegram-line{font-size:13px}.telegram-who{color:var(--accent);font-weight:600}.telegram-box{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:14px 16px;display:flex;flex-direction:column;gap:8px}.telegram-box p{margin:0;font-size:13.5px;line-height:1.6;color:var(--soft)}.telegram-box .telegram-status{font-size:13px;color:var(--accent)}.telegram-role-links{display:flex;flex-direction:column;gap:8px}.telegram-role-row{display:grid;grid-template-columns:minmax(92px,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}.telegram-role-row:last-child{border-bottom:0}.telegram-role-state{font-size:12px;color:var(--soft);white-space:nowrap}
+.telegram-talk{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--rule);padding-top:8px}.telegram-talk:empty{display:none}.telegram-line{font-size:13px}.telegram-who{color:var(--accent);font-weight:600}.telegram-box{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:14px 16px;display:flex;flex-direction:column;gap:8px}.telegram-box p{margin:0;font-size:13.5px;line-height:1.6;color:var(--soft)}.telegram-box .telegram-status{font-size:13px;color:var(--accent)}.telegram-howto{margin:0;padding-left:20px;color:var(--soft);font-size:13px;line-height:1.7}.telegram-role-links{display:flex;flex-direction:column;gap:8px}.telegram-role-row{display:grid;grid-template-columns:minmax(92px,1fr) auto auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}.telegram-role-row:last-child{border-bottom:0}.telegram-role-state{font-size:12px;color:var(--soft);white-space:nowrap}.telegram-open{display:none;padding:6px 9px!important;font-size:12px!important;white-space:nowrap}
 .pageview{display:flex;flex-direction:column;gap:18px;padding-block:18px 40px}.pageview-head{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--rule);padding-bottom:16px}.pageview-kicker{font-size:12px;letter-spacing:.1em;color:var(--accent);font-weight:600}.pageview-head h1{margin:0;font-size:30px;line-height:1.35}.pageview-head p{margin:0;color:var(--soft);font-size:14px}.pageview-actions{display:flex;gap:8px;flex-wrap:wrap}.pagegate{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:18px;display:flex;flex-direction:column;gap:10px}.pagegate h2{margin:0;font-size:20px}.pagegate p{margin:0;color:var(--soft);font-size:14px}.feedback-section{display:flex;flex-direction:column;gap:8px}.feedback-section h3{margin:0;font-family:var(--f-body);font-size:14px;color:var(--accent)}.reader-feedback{border-top:1px solid var(--rule);padding-top:14px}
 .progress-overview,.ai-status-box{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:16px;display:flex;flex-direction:column;gap:12px}.progress-overview h2,.ai-status-box h2{margin:0;font-size:18px}.progress-overview p,.ai-status-box p{margin:0;color:var(--soft);font-size:13.5px}.progress-overview-list,.ai-status-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.progress-overview-list li,.ai-status-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--rule);padding-top:8px;font-size:14px}.progress-overview-list .state,.ai-status-list .state{color:var(--accent);font-size:13px;text-align:right}.ai-status-list .state[data-s="unknown"]{color:var(--faint)}.ai-status-list .state[data-s="bad"]{color:var(--mark)}
 .publish-box{border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:16px;display:flex;flex-direction:column;gap:12px}.publish-box h3{margin:0;font-size:18px}.publish-box p{margin:0;color:var(--soft);font-size:14px;line-height:1.6}.publish-checks{display:grid;gap:7px;margin:0;padding:0;list-style:none}.publish-checks li{font-size:14px}.publish-checks .ready{color:var(--accent)}.publish-format{display:flex;gap:8px;flex-wrap:wrap}.publish-format label{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:13px}.publish-format input{margin-right:5px}
@@ -1663,28 +1663,32 @@ function askTelegramConsent(){
   });
 }
 function telegramCard(){
-  const box=el("div","telegram-box"); box.append(el("b","jua","텔레그램"),el("p","","이 책의 편집자와 독자를 각각 별도의 Telegram 대화방으로 연결해요. 연결한 역할의 대화방에서는 별도의 명령어 없이 그 역할의 인격으로 자연스럽게 대화할 수 있어요."));
+  const box=el("div","telegram-box"); box.append(el("b","jua","텔레그램"),el("p","","편집자와 팬을 각각 별도의 Telegram 대화방으로 연결해요. 연결 승인 뒤에는 명령어 없이 역할별 인사말과 대화가 바로 시작돼요."));
+  const howto=el("ol","telegram-howto"); howto.append(el("li","","역할별 연결 버튼을 누르고 동의하세요."),el("li","","나타나는 ‘Telegram에서 바로 연결하기’ 버튼을 누르세요."),el("li","","Telegram에서 ‘연결 승인’ 버튼만 누르면 끝나요. 인사말이 바로 도착해요.")); box.append(howto);
   const status=el("p","telegram-status");
   const roles=el("div","telegram-role-links");
   const editorConnect=el("button","btn soft","편집자 Telegram 연결"); editorConnect.type="button";
   const fanConnect=el("button","btn soft","팬 Telegram 연결"); fanConnect.type="button";
   const editorState=el("span","telegram-role-state");
   const fanState=el("span","telegram-role-state");
+  const editorOpen=el("a","btn soft telegram-open","Telegram에서 바로 연결하기"); editorOpen.target="_blank"; editorOpen.rel="noopener";
+  const fanOpen=el("a","btn soft telegram-open","Telegram에서 바로 연결하기"); fanOpen.target="_blank"; fanOpen.rel="noopener";
   const editorRow=el("div","telegram-role-row"), fanRow=el("div","telegram-role-row");
-  editorRow.append(el("b","","편집자 대화방"),editorConnect,editorState);
-  fanRow.append(el("b","","팬 대화방"),fanConnect,fanState); roles.append(editorRow,fanRow);
+  editorRow.append(el("b","","편집자 대화방"),editorConnect,editorState,editorOpen);
+  fanRow.append(el("b","","팬 대화방"),fanConnect,fanState,fanOpen); roles.append(editorRow,fanRow);
   const test=el("button","btn soft","편집자 테스트 알림"); test.type="button"; test.disabled=true;
   const fan=el("button","btn soft","팬 테스트 알림"); fan.type="button"; fan.disabled=true;
   const talk=el("div","telegram-talk");
   let inv=""; try{inv=localStorage.getItem(INVITE_KEY)||"";}catch(e){}
   const auth={"content-type":"application/json","x-invite-code":inv}, book={sid:sid(),bookId:S.id}, bookRef=S;
-  function roleStatus(info, button, label){
+  function roleStatus(info, button, label, open){
     const connected=info&&info.status==="connected", pending=info&&info.status==="pending";
     button.textContent=connected?`${label} 다시 연결`:pending?`${label} 연결 진행 중`:`${label} Telegram 연결`;
     button.disabled=pending;
+    if(open){ open.style.display=pending&&info.botUrl?"inline-flex":"none"; if(info&&info.botUrl) open.href=info.botUrl; }
     return connected?"연결됨":pending?`코드 ${info.connectionCode} · 15분 안에 승인`:"미연결";
   }
-  function showConnected(o){editorState.textContent=roleStatus(o.editor,editorConnect,"편집자");fanState.textContent=roleStatus(o.fan,fanConnect,"팬");status.textContent="연결된 대화방에서는 역할이 고정돼요. 편집자와 팬은 각각의 Telegram 대화방에서 따로 대화합니다.";test.disabled=!o.editor||o.editor.status!=="connected";fan.disabled=!o.fan||o.fan.status!=="connected";}
+  function showConnected(o){editorState.textContent=roleStatus(o.editor,editorConnect,"편집자",editorOpen);fanState.textContent=roleStatus(o.fan,fanConnect,"팬",fanOpen);status.textContent="연결 승인만 하면 역할별 인사말이 바로 시작돼요. 편집자와 팬은 각각의 Telegram 대화방에서 따로 대화합니다.";test.disabled=!o.editor||o.editor.status!=="connected";fan.disabled=!o.fan||o.fan.status!=="connected";}
   function showTalk(list){
     talk.textContent=""; if(!list||!list.length) return;
     talk.append(el("b","","텔레그램 최근 대화"));
@@ -1724,9 +1728,7 @@ function telegramCard(){
     try{
       const r=await fetch("/api/telegram-connect",{method:"POST",headers:auth,body:JSON.stringify(Object.assign({role,telegramConsent:DOCDALL_TELEGRAM_CONSENT.VERSION},book))}); const o=await r.json().catch(()=>({}));
       if(r.ok&&o.connectionCode){
-        status.textContent=`${role==="fan"?"팬":"편집자"} 연결 코드 ${o.connectionCode} · 15분 안에 Telegram에서 Start와 연결 승인을 완료해 주세요.`;
-        box.querySelectorAll("a.telegram-open").forEach(a=>a.remove());
-        if(o.botUrl){const open=el("a","btn soft telegram-open","텔레그램 봇 열기");open.href=o.botUrl;open.target="_blank";open.rel="noopener";box.insertBefore(open,status);}
+        status.textContent=`${role==="fan"?"팬":"편집자"} 연결 준비가 끝났어요. 아래 역할의 ‘Telegram에서 바로 연결하기’를 누른 뒤 Telegram에서 ‘연결 승인’만 눌러 주세요. 버튼이 열리지 않으면 Telegram 봇에 /start ${o.connectionCode} 를 보내면 돼요.`;
       } else status.textContent=o.code==="consent_required"?"텔레그램 연결은 연구 참여에 동의한 뒤에 쓸 수 있어요.":o.code==="connection_store_not_configured"?"텔레그램 연결 설정이 아직 서버에 없어요.":"연결 코드를 만들지 못했어요.";
     }catch(e){status.textContent="서버에 연결하지 못했어요.";}
     button.disabled=false;
