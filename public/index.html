@@ -462,7 +462,12 @@ function loadDB(){
   }catch(e){}
 }
 function useBook(id){ S = DB.books.find(b => b.id === id) || DB.books[0]; DB.active = S.id; }
-function newBook(){ const b = freshBook(); DB.books.unshift(b); useBook(b.id); save(); }
+function newBook(){
+  /* 빈 책이 이미 있으면 같은 책을 다시 만들어 서재를 어지럽히지 않는다. */
+  const empty = DB.books.find(b => b && b.phase === "welcome" && !b.title && !b.authorName && !b.history?.length && !b.drafts?.length);
+  if(empty){ useBook(empty.id); save(); return empty; }
+  const b = freshBook(); DB.books.unshift(b); useBook(b.id); save(); return b;
+}
 function jong(s){ const c = String(s).trim().slice(-1).charCodeAt(0) - 0xAC00; return (c < 0 || c > 11171) ? -1 : c % 28; }
 const iga = s => jong(s) > 0 ? "이" : "가", eunnun = s => jong(s) > 0 ? "은" : "는", eulreul = s => jong(s) > 0 ? "을" : "를", ro = s => { const j = jong(s); return (j <= 0 || j === 8) ? "로" : "으로"; };
 const au = () => (S && S.authorName) ? S.authorName + "님" : "작가님";
@@ -1129,7 +1134,12 @@ const STEP_LABELS = ["이야기 찾기", "독자 만나기", "구성·목차 잡
 const PHASE_NAME = {welcome:"시작 전", interview:"이야기 찾는 중", persona:"독자 만나는 중", structure:"구성 잡는 중", style:"문체 고르는 중", toc:"목차 잡는 중", title:"가제 정하는 중", confirm:"기획서 확인 중"};
 
 function fmtTime(t){ const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
-function bookTitle(b){ return b.title || (b.dims.material.summary ? b.dims.material.summary.slice(0, 14) + "…" : "이름 없는 책"); }
+function bookTitle(b){
+  if(b.title) return b.title;
+  if(b.dims.material.summary) return b.dims.material.summary.slice(0, 14) + "…";
+  const d = b.created ? new Date(b.created) : new Date();
+  return `새 책 · ${d.getMonth() + 1}/${d.getDate()}`;
+}
 
 /* ---- 왼쪽: 서재 · 기획서 서랍 · 작업 일지 · 편집실 안내 (접었다 펼 수 있다) ---- */
 const GUIDE_DOC = [
