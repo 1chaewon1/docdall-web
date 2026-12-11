@@ -421,11 +421,6 @@ html[data-theme=light]:not([data-mode=presenter]){--plate:#FBFCFA;--plate-side:#
 .trip b{font-size:26px;color:var(--o)}.trip p{font-size:29px;color:var(--ink);line-height:1.45}
 .em.on.box{transform:scale(1.015)}
 
-.fix{display:grid;grid-template-columns:minmax(0,.72fr) auto minmax(0,1.28fr);gap:22px;align-items:stretch}
-.fix .arrow{align-self:center;font-size:44px;color:var(--g)}
-.fix .lane{gap:20px}.fix .lane .box{flex:1;padding:26px 30px;font-size:25px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.fix .box.code{padding:26px 34px}.fix .q{font-size:36px;margin:6px 0 10px}
-.fix .fb{font-size:25px;margin-top:16px}.fix .fb li{margin:7px 0}.fix .fb li::marker{color:var(--g)}.fix .fb b{margin-right:10px}
 .app{border:1px solid var(--line-strong);border-radius:14px;background:var(--bg);padding:20px 26px 18px;box-shadow:0 20px 50px var(--shadow)}
 .app p{display:flex;align-items:center;justify-content:space-between;font-size:21px;color:var(--sub)}
 .app .app-tabs{justify-content:flex-start;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
@@ -473,3 +468,17 @@ html[data-theme=light]:not([data-mode=presenter]){--plate:#FBFCFA;--plate-side:#
 .lessons .box{padding:18px 26px;font-size:25px}.lessons .box p{word-break:keep-all;line-height:1.45;text-wrap:balance}
 .lessons .box.ai h3{font-size:38px;line-height:1.28;margin:4px 0 10px}
 #outcome-lessons .cite{font-size:20px}
+
+/* ── 4-3 반반: 왼쪽 고친 것, 오른쪽 고칠 것 ── */
+.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:stretch;min-height:690px}
+.halves>.box{padding:28px 36px;display:flex;flex-direction:column;font-size:24px}
+.hh{display:flex;align-items:center;gap:16px;margin-bottom:14px}.hh h3{font-size:38px}.hh .tag{margin:0;font-size:20px}
+.halves .q{font-size:32px;color:var(--ink)}
+.halves .arrow{color:var(--g);font-size:28px;margin:6px 0 10px}
+.halves .done{margin-top:auto;padding-top:16px;font-size:25px}.halves .done b{color:var(--g)}
+.halves .app .app-row{padding:9px 0}
+.plan{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.plan li{flex:1;display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line)}
+.plan p{font-size:23px;color:var(--sub)}.plan b{font-size:29px;color:var(--ink);line-height:1.4}
+/* 다음 쪽을 강조하면 앞쪽 강조는 거둔다 */
+.halves .em.on:has(~.em.on){border-color:var(--g-line)!important;box-shadow:none;transform:none}
