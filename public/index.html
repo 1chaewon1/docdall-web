@@ -1518,15 +1518,20 @@ function enablePublishPreview(){
   S.phase = "confirm";
   S.locked = true;
   S.lockedAt = S.lockedAt || Date.now();
-  S.toc = Object.assign({}, S.toc, {
-    status:"chosen",
-    scheduleStartDate:"2026-12-01",
-    chapters:[
-      {id:"preview-1", title:"시작하는 마음", note:"왜 이 책을 쓰는가", sections:[], status:"done", startDate:"2026-12-01", dueDate:"2026-12-03", durationDays:3, late:false, delayDays:0},
-      {id:"preview-2", title:"경험을 꺼내는 장면", note:"작가만의 사례와 관점", sections:[], status:"done", startDate:"2026-12-04", dueDate:"2026-12-07", durationDays:4, late:false, delayDays:0},
-      {id:"preview-3", title:"다음 사람에게 건네는 말", note:"독자에게 남길 변화", sections:[], status:"done", startDate:"2026-12-08", dueDate:"2026-12-10", durationDays:3, late:false, delayDays:0}
-    ]
-  });
+  // 출간 미리보기는 빈 책을 빠르게 확인할 때만 예시 데이터를 만든다.
+  // 실제 책이 이미 목차를 골랐다면 그 목차·상태·원고를 절대 덮어쓰지 않는다.
+  const hasRealToc = S.toc && S.toc.status === "chosen" && Array.isArray(S.toc.chapters) && S.toc.chapters.length;
+  if(!hasRealToc){
+    S.toc = Object.assign({}, S.toc, {
+      status:"chosen",
+      scheduleStartDate:"2026-12-01",
+      chapters:[
+        {id:"preview-1", title:"시작하는 마음", note:"왜 이 책을 쓰는가", sections:[], status:"done", startDate:"2026-12-01", dueDate:"2026-12-03", durationDays:3, late:false, delayDays:0},
+        {id:"preview-2", title:"경험을 꺼내는 장면", note:"작가만의 사례와 관점", sections:[], status:"done", startDate:"2026-12-04", dueDate:"2026-12-07", durationDays:4, late:false, delayDays:0},
+        {id:"preview-3", title:"다음 사람에게 건네는 말", note:"독자에게 남길 변화", sections:[], status:"done", startDate:"2026-12-08", dueDate:"2026-12-10", durationDays:3, late:false, delayDays:0}
+      ]
+    });
+  }
   S.persona = Object.assign({}, S.persona, {status:"chosen", chosen:S.persona.chosen || {name:"민지", tagline:"다시 시작하고 싶은 독자", age:"30대", job:"직장인", situation:"퇴근 후 책을 펼치는 사람", worry:"내 이야기로 충분할지 망설임", wants:"다음 장면을 계속 읽고 싶음", voice:"차분하고 구체적으로 말함"}});
   S.publication = Object.assign({}, currentPublication, {status:"prepared", format:"pdf", cover:Object.assign({}, currentPublication.cover, {status:"draft", subtitle:"작가의 경험에서 시작한 한 권", author:S.authorName, style:"minimal", brief:{concept:"조용하지만 앞으로 나아가는 책", visual:"책상 위 원고와 아침빛", palette:"아이보리, 짙은 초록, 따뜻한 금색", typography:"여백이 넓은 제목 배치", backCopy:"다음 장면을 쓸 용기를 건네는 이야기", spine:"출간을 준비하는 책"}})});
   view = "publish";
@@ -2687,8 +2692,40 @@ async function logPost(body){
 }
 function track(type, data){ try{ logPost({kind:"event", bookId:S ? S.id : "", type, data:data || {}}); }catch(e){} }
 let snapTimer = null;
-function serverState(b){ // 원고는 ‘저장’을 누른 내용만 보낸다
-  return Object.assign({}, b, {drafts:(b.drafts || []).filter(d => d.savedAt).map(d => { normalizeReviewHistory(d); return {chapter:d.chapter, sectionId:d.sectionId || "", sectionTitle:d.sectionTitle || "", body:d.savedBody, savedAt:d.savedAt, revision:d.revision || 0, reviews:d.reviews || [], review:d.review ? {reader:d.review.reader || "", result:d.review.result || null} : null}; })});
+function compactServerText(v, max){ return String(v || "").slice(0, max); }
+function compactServerHistory(list, maxItems, maxText){
+  return (Array.isArray(list) ? list : []).slice(-maxItems).map(x => Object.assign({}, x, {text:compactServerText(x && x.text, maxText)}));
+}
+function compactServerCandidates(value, maxItems){ return Array.isArray(value) ? value.slice(0, maxItems) : value; }
+function compactServerCover(cover){
+  const c = Object.assign({}, cover || {});
+  // 생성된 표지 PNG는 수백 KB~수 MB가 될 수 있어 책 상태 JSON에 그대로 넣으면
+  // 원고를 저장할 때 전체 snapshot이 413으로 거절된다. 같은 브라우저의 표지와
+  // 기획 정보는 localStorage에 남기고, 서버 복원본에는 작은 이미지 데이터만 보낸다.
+  const keepImage = value => typeof value === "string" && value.length <= 180000 ? value : "";
+  c.imageDataUrl = keepImage(c.imageDataUrl);
+  c.candidates = Array.isArray(c.candidates) ? c.candidates.slice(0, 2).map(x => Object.assign({}, x, {dataUrl:keepImage(x && x.dataUrl)})) : [];
+  return c;
+}
+function serverState(b){ // 원고는 ‘저장’을 누른 내용만 보내고, 복원에 불필요한 장문 대화는 압축한다.
+  const out = Object.assign({}, b);
+  out.history = compactServerHistory(b.history, 100, 5000);
+  out.log = compactServerHistory(b.log, 200, 1500);
+  out.events = compactServerHistory(b.events, 200, 1500);
+  out.persona = Object.assign({}, b.persona || {}, {candidates: compactServerCandidates(b.persona && b.persona.candidates, 3)});
+  out.structure = Object.assign({}, b.structure || {}, {candidates: compactServerCandidates(b.structure && b.structure.candidates, 3)});
+  out.style = Object.assign({}, b.style || {}, {candidates: compactServerCandidates(b.style && b.style.candidates, 3)});
+  out.titles = Object.assign({}, b.titles || {}, {candidates: compactServerCandidates(b.titles && b.titles.candidates, 6)});
+  out.toc = Object.assign({}, b.toc || {}, {candidates: compactServerCandidates(b.toc && b.toc.candidates, 3)});
+  out.publication = Object.assign({}, b.publication || {}, {cover:compactServerCover(b.publication && b.publication.cover)});
+  out.drafts = (b.drafts || []).filter(d => d.savedAt).map(d => {
+    normalizeReviewHistory(d);
+    const reviews = Array.isArray(d.reviews) ? d.reviews.slice(-6).map(r => Object.assign({}, r, {
+      result: r && r.result ? JSON.parse(JSON.stringify(r.result)) : r && r.result
+    })) : [];
+    return {chapter:d.chapter, sectionId:d.sectionId || "", sectionTitle:d.sectionTitle || "", body:d.savedBody, savedAt:d.savedAt, revision:d.revision || 0, reviews, review:d.review ? {reader:d.review.reader || "", result:d.review.result || null} : null};
+  });
+  return out;
 }
 async function pushSnapshot(b){
   if(!consented()) return {ok:false, status:0};
