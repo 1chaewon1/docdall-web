@@ -1,0 +1,19 @@
+{
+  "name": "docdall-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Docdall 시연 영상 녹화·편집 스크립트",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "setup": "node setup.mjs",
+    "record": "node record.mjs",
+    "edit": "node edit.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "playwright": "^1.65.2"
+  }
+}

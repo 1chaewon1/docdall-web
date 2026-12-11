@@ -343,3 +343,142 @@ html[data-mode=embed] .toast{display:none}
 .rnr .fb{margin-top:4px;font-size:20px}.rnr .fb li{margin:4px 0}
 .rnr .slot{min-height:0}
 .rnr .card>.tag{align-self:flex-start}
+
+/* ── 3-1 시스템 구성도(arch.js) ── */
+:root{--plate:#141C1A;--plate-side:#0A0E0D;--block:#2D3D38;--block-side:#1C2824;--block-r:#141D1A}
+html[data-theme=light]:not([data-mode=presenter]){--plate:#FBFCFA;--plate-side:#D3DAD5;--block:#FFFFFF;--block-side:#DFE5E1;--block-r:#CBD3CE}
+.arch-fig{margin-top:-8px}
+.arch-fig svg{display:block;width:100%;height:auto;overflow:visible}
+.arch-fig text{font-family:var(--sans);fill:var(--ink)}
+.arch-fig polygon{stroke-linejoin:round}
+.arch-fig .board .top{fill:var(--plate);stroke:var(--line-strong)}
+.arch-fig .board .side{fill:var(--plate-side);stroke:var(--line)}
+.arch-fig .gridline{stroke:var(--line);stroke-width:1;opacity:.55}
+.arch-fig .zone polygon{stroke-width:2}
+.arch-fig .zone.g polygon{fill:var(--gs);stroke:var(--g-line)}.arch-fig .zone.g text{fill:var(--g)}
+.arch-fig .zone.o polygon{fill:var(--os);stroke:var(--o-line)}.arch-fig .zone.o text{fill:var(--o)}
+.arch-fig .zone text{font-size:25px;font-weight:600}
+.arch-fig .node .top{fill:var(--block);stroke:var(--line-strong)}
+.arch-fig .node .side{fill:var(--block-side);stroke:var(--line)}.arch-fig .node .side.r{fill:var(--block-r)}
+.arch-fig .shade{fill:var(--shadow);opacity:.5}
+.arch-fig .node .nm{font-size:29px;font-weight:600}
+.arch-fig .node .sb{font-size:21px;fill:var(--sub)}
+.arch-fig .link path{fill:none;stroke:var(--mute);stroke-width:3}
+.arch-fig .link .head{fill:var(--mute)}
+.arch-fig .link text{font-size:20px;fill:var(--sub);paint-order:stroke;stroke:var(--plate);stroke-width:6px;stroke-linejoin:round}
+.arch-fig .packet circle{fill:var(--o);filter:drop-shadow(0 0 10px var(--o))}
+/* → 단계: 지나는 길만 밝게, 나머지는 물러난다 */
+.arch-fig .node,.arch-fig .link{transition:opacity .45s var(--ease)}
+.arch-fig .node polygon,.arch-fig .link path,.arch-fig .link .head{transition:fill .45s,stroke .45s}
+.arch-fig .tracing .node:not(.on){opacity:.38}.arch-fig .tracing .link:not(.on){opacity:.28}
+.arch-fig .node.on .top{stroke:var(--o);stroke-width:3}
+.arch-fig .link.on path{stroke:var(--o);stroke-width:4;stroke-dasharray:12 9;animation:archflow .9s linear infinite}
+.arch-fig .link.on .head{fill:var(--o)}.arch-fig .link.on text{fill:var(--o)}
+@keyframes archflow{to{stroke-dashoffset:-21}}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.route{border-top:2px solid var(--line-strong);padding-top:12px;font-size:24px;color:var(--sub);line-height:1.4;transition:border-color .45s,color .45s}
+.route b{display:block;font-size:28px}
+.route.now{border-color:var(--o);color:var(--ink)}.route.now b{color:var(--o)}
+
+/* ── 3-2 AI와 코드의 역할 ── */
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.05fr) auto minmax(0,1.4fr) auto minmax(0,1.05fr);gap:14px;align-items:stretch}
+.pipe .arrow{align-self:center}.pipe .box{padding:34px 30px}.pipe h3{margin:10px 0 12px;font-size:34px}
+#arch-detail{gap:40px}
+#arch-detail .small{font-size:27px}
+#arch-detail .card h3{margin-bottom:12px}
+
+/* ── Part 4 유저 피드백 ── */
+/* 참여자 표시: A·C(출간 경험) 민트, B(미완성) 앰버, D(서면) 테두리만 */
+.pp{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--g);color:var(--tab-on);font:600 18px/1 var(--sans);vertical-align:3px;margin-right:5px;flex:none}
+.pp.b{background:var(--o)}.pp.d{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--mute)}
+.score{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.score>.card{padding:30px 36px}
+.score .lane .card{flex:1;padding:28px 34px;display:flex;flex-direction:column;justify-content:center}
+.score h3{margin-bottom:14px}.score h3 small{font:400 22px var(--sans);color:var(--mute);margin-left:8px}
+.dots{display:block;width:100%;height:auto}
+.dots text{font-family:var(--sans);fill:var(--ink)}
+.dots .nm{font-size:27px}.dots .tick{font-size:21px;fill:var(--mute)}.dots .k{font-size:20px;font-weight:600;fill:var(--tab-on)}
+.dots .ax{stroke:var(--line);stroke-width:1}.dots .rng{stroke:var(--line-strong);stroke-width:4;stroke-linecap:round}
+.dots circle{fill:var(--g);stroke:var(--card);stroke-width:3}.dots circle.b{fill:var(--o)}
+.pr{display:grid;grid-template-columns:78px 1fr;align-items:center;font-size:26px;color:var(--sub);padding:7px 0}
+.pr .pp{grid-row:1}.pr .pp:nth-of-type(2){margin-left:36px;grid-column:1}.pr .pp:nth-of-type(1){grid-column:1}.pr span{grid-column:2}
+.nps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.nps p{display:flex;align-items:center;gap:10px}.nps b{font:600 84px/1 var(--display);color:var(--g);letter-spacing:-.03em}.nps .b b{color:var(--o)}
+
+.voices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:28px;align-items:stretch}
+.voices{min-height:650px}
+.voices .box{padding:28px 34px;font-size:28px}
+.voices .lane{gap:24px}.voices .lane .box:first-child{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.vh{display:flex;align-items:center;gap:4px;margin-bottom:12px}.vh .tag{margin:0 12px 0 0!important;font-size:21px}
+.voices .lane .box:first-child>p:not(.vh){padding:7px 0}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center}.vs span{font-size:34px;color:var(--mute)}
+.stuck{display:flex;flex-direction:column}.stuck h3{font-size:39px;margin:8px 0 20px}
+/* 막힌 세 순간: 점선 길 위의 물음표 */
+.trip{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1;justify-content:space-around;position:relative}
+.trip::before{content:"";position:absolute;left:26px;top:70px;bottom:100px;border-left:3px dashed var(--o-line)}
+.trip li{position:relative;padding-left:78px}
+.trip li::before{content:"?";position:absolute;left:0;top:4px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:600 32px/1 var(--display);color:var(--o);background:var(--card);border:2px solid var(--o)}
+.trip b{font-size:26px;color:var(--o)}.trip p{font-size:29px;color:var(--ink);line-height:1.45}
+.em.on.box{transform:scale(1.015)}
+
+.app{border:1px solid var(--line-strong);border-radius:14px;background:var(--bg);padding:20px 26px 18px;box-shadow:0 20px 50px var(--shadow)}
+.app p{display:flex;align-items:center;justify-content:space-between;font-size:21px;color:var(--sub)}
+.app .app-tabs{justify-content:flex-start;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.app-tabs span{padding:7px 22px;border-radius:99px;font-size:23px}.app-tabs .now{background:var(--g);color:var(--tab-on);font-weight:600}
+.app .app-tabs{border-top:0;margin-top:0;padding-top:0}
+.app .app-h{margin:16px 0 6px;color:var(--ink)}.app-h b{font-size:23px}
+.app .app-row{border-top:1px solid var(--line);padding:7px 0}.app-row b{color:var(--g)}
+.todo-next{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+.todo-next p{font-size:22px;color:var(--sub)}.todo-next p+p::before{content:"·";margin-right:14px;color:var(--mute)}
+.todo-next .pp{width:25px;height:25px;font-size:15px;vertical-align:2px}
+#feedback-score .cite{font-size:22px}
+
+/* ── 2-4 시연 영상: → 를 누르면 무대 가득 커진다 ── */
+.demo{flex:1;min-height:0;display:flex;justify-content:center}
+.demo video{height:100%;aspect-ratio:16/9;border-radius:18px;border:1px solid var(--line-strong);background:#000;object-fit:contain}
+.demo.on{position:absolute;inset:0;z-index:6;background:#000}
+.demo.on video{width:100%;border:0;border-radius:0}
+#features-demo{padding-bottom:84px;gap:28px}
+
+/* ── Part 5 기대효과 · Lesson Learned ── */
+.effect{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:28px;align-items:stretch;min-height:600px}
+/* 지금 → 닥달과 함께: 한 줄에 변화 하나 */
+.change{display:flex;flex-direction:column;gap:18px}
+.change .row{flex:1;display:grid;grid-template-columns:96px minmax(0,.94fr) 34px minmax(0,1fr);gap:16px;align-items:center;font-size:27px;line-height:1.45}
+.change .row>b{font:700 27px var(--serif);color:var(--ink)}
+.change .row>i{font-style:normal;color:var(--g);font-size:32px;text-align:center}
+.change .row>p{height:100%;display:flex;align-items:center;padding:18px 22px;border-radius:16px;word-break:keep-all;text-wrap:balance}
+.change .row>p:nth-of-type(1){border:1px dashed var(--mute);color:var(--sub)}
+.change .row>p:nth-of-type(2){border:1px solid var(--g-line);background:linear-gradient(180deg,var(--gs),transparent 90%),var(--card);color:var(--ink);font-weight:500}
+.change .head{flex:none;font-size:22px;color:var(--mute)}.change .head span:last-child{color:var(--g);font-weight:600}
+/* 넓어지는 효과: 안쪽 원부터 작가 → 출판 → 비즈니스 */
+.ripple{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);gap:34px;align-items:center;padding:34px 36px}
+.ripple svg{width:100%;height:auto}
+.ripple circle{stroke-width:2}.ripple .r3{fill:var(--gs);stroke:var(--g-line)}.ripple .r2{fill:var(--gs);stroke:var(--g-line)}.ripple .r1{fill:var(--g);stroke:var(--g)}
+.ripple text{font:600 26px var(--sans);fill:var(--g)}.ripple .t1{fill:var(--tab-on);font-size:30px}
+.rings{display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.rings h3{font-size:30px;margin:8px 0 2px}.rings p{font-size:24px;color:var(--sub);line-height:1.5;word-break:keep-all;text-wrap:balance}
+#outcome-effect .todo-next p{font-size:25px}#outcome-effect .todo-next b{color:var(--o)}
+/* 걱정한 실패 ↓ 실제로는 ↓ 배운 점 */
+.lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.lessons .lane{display:grid;grid-template-rows:162px auto 154px auto 1fr;gap:6px}
+.lessons .arrow{color:var(--mute);font-size:26px}
+.worry{border:1px dashed var(--mute);border-radius:16px;padding:16px 26px}.worry .vh{margin-bottom:8px}
+.worry .vh .small{font-size:21px;color:var(--mute)}.worry .q{font-size:28px;line-height:1.4;color:var(--sub);word-break:keep-all}
+.lessons .box{padding:18px 26px;font-size:25px}.lessons .box p{word-break:keep-all;line-height:1.45;text-wrap:balance}
+.lessons .box.ai h3{font-size:38px;line-height:1.28;margin:4px 0 10px}
+#outcome-lessons .cite{font-size:20px}
+
+/* ── 4-3 반반: 왼쪽 고친 것, 오른쪽 고칠 것 ── */
+.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:stretch;min-height:690px}
+.halves>.box{padding:28px 36px;display:flex;flex-direction:column;font-size:24px}
+.hh{display:flex;align-items:center;gap:16px;margin-bottom:14px}.hh h3{font-size:38px}.hh .tag{margin:0;font-size:20px}
+.halves .q{font-size:32px;color:var(--ink)}
+.halves .arrow{color:var(--g);font-size:28px;margin:6px 0 10px}
+.halves .done{margin-top:auto;padding-top:16px;font-size:25px}.halves .done b{color:var(--g)}
+.halves .app .app-row{padding:9px 0}
+.plan{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.plan li{flex:1;display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--line)}
+.plan p{font-size:23px;color:var(--sub)}.plan b{font-size:29px;color:var(--ink);line-height:1.4}
+/* 다음 쪽을 강조하면 앞쪽 강조는 거둔다 */
+.halves .em.on:has(~.em.on){border-color:var(--g-line)!important;box-shadow:none;transform:none}
